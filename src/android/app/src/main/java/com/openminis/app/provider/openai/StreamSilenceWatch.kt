@@ -50,6 +50,13 @@ internal class StreamSilenceWatch(
     }
 
     /** The error the turn fails with; transient, so the agent loop retries it. */
+    fun failure(stall: Stall) = com.openminis.app.data.model.LLMError.TransientError(
+        message(stall), retryKind = when (stall) {
+            Stall.FIRST_ANSWER -> com.openminis.app.data.model.RetryKind.TIMEOUT
+            Stall.IDLE -> com.openminis.app.data.model.RetryKind.STREAM
+        },
+    )
+
     fun message(stall: Stall): String = when (stall) {
         Stall.FIRST_ANSWER ->
             "No response from the server ${firstAnswerMs / 1000} seconds after the request — it had not started answering"

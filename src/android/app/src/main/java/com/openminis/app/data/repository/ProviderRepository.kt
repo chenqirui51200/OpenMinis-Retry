@@ -1,5 +1,7 @@
 package com.openminis.app.data.repository
 
+import kotlinx.coroutines.flow.collectLatest as collectRefreshChanges
+
 import android.content.Context
 import android.content.SharedPreferences
 import android.util.Base64
@@ -213,7 +215,7 @@ class ProviderRepository(private val context: Context) {
     /** Whether the cached model list for [instanceId] is older than the TTL. */
     private fun isInstanceStale(instanceId: String): Boolean {
         val last = prefs.getLong(lastFetchKey(instanceId), 0L)
-        return last == 0L || (System.currentTimeMillis() - last) > MODEL_CACHE_TTL_MS
+        return last == 0L || (System.currentTimeMillis() - last) > maxOf(MODEL_CACHE_TTL_MS, modelRefreshMinutes.value * 60_000L)
     }
 
     /**
@@ -2339,9 +2341,67 @@ class ProviderRepository(private val context: Context) {
         kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.IO,
     )
 
+    // Keep the small, device-wide preference separate from the large provider
+    // JSON mirror. Cold start first reads it on the refresh coroutine, not in init.
+    private val refreshPreferences by lazy {
+        context.getSharedPreferences("provider_model_refresh", Context.MODE_PRIVATE)
+    }
+    private val automaticRefresh by lazy {
+        kotlinx.coroutines.flow.MutableStateFlow(refreshPreferences.getBoolean("enabled", true))
+    }
+    val modelListAutoRefresh: kotlinx.coroutines.flow.StateFlow<Boolean> get() = automaticRefresh
+
+    fun setModelListAutoRefresh(enabled: Boolean) {
+        refreshPreferences.edit().putBoolean("enabled", enabled).apply()
+        automaticRefresh.value = enabled
+    }
+
+    private val intervalMinutes by lazy {
+        val defaultMinutes = MODELS_REFRESH_WINDOW_MS / 60_000L
+        val saved = refreshPreferences.getLong("interval_minutes", defaultMinutes)
+        kotlinx.coroutines.flow.MutableStateFlow(saved.takeIf { it in 1L..10080L }?.toInt() ?: defaultMinutes.toInt())
+    }
+    val modelRefreshMinutes: kotlinx.coroutines.flow.StateFlow<Int> get() = intervalMinutes
+
+    // Backup importer runs on IO. Persist together, then update the foreground observer.
+    internal fun restoreRefreshSettings(enabled: Boolean, minutes: Int) {
+        require(minutes in 1..10080)
+        check(refreshPreferences.edit().putBoolean("enabled", enabled)
+            .putLong("interval_minutes", minutes.toLong()).commit())
+        if (!enabled) automaticRefresh.value = false
+        intervalMinutes.value = minutes
+        if (enabled) automaticRefresh.value = true
+    }
+
+    fun setModelRefreshMinutes(minutes: Int) {
+        require(minutes in 1..10080)
+        refreshPreferences.edit().putLong("interval_minutes", minutes.toLong()).apply()
+        intervalMinutes.value = minutes
+    }
+
+    // The app starts one observer on foreground entry. Changes replace the pending
+    // delay rather than adding timers. No wakeups or periodic jobs in background.
+    internal fun watchModelRefresh(): kotlinx.coroutines.Job = repositoryScope.launch {
+        kotlinx.coroutines.flow.combine(modelListAutoRefresh, modelRefreshMinutes) { enabled, minutes ->
+            if (enabled) minutes else 0
+        }.collectRefreshChanges { minutes ->
+            if (minutes > 0) {
+                val period = minutes * 60_000L
+                while (true) {
+                    refreshAllModelsIfNeeded(this@launch).join()
+                    val elapsed = System.currentTimeMillis() - prefs.getLong("lastModelsRefreshDate", 0L)
+                    // No providers yet / clock moved: avoid a tight retry loop.
+                    kotlinx.coroutines.delay(if (elapsed in 0 until period) period - elapsed else period)
+                }
+            }
+        }
+    }
+
     private val modelReconciler = ModelReconciler(
         scope = repositoryScope,
         lookup = { id -> instance(id) },
+        // Login also requests forceRefresh. It bypasses cache, not user preference.
+        shouldRun = { modelListAutoRefresh.value },
         refresh = { inst, force -> refreshModels(inst, forceRefresh = force) },
     )
 
@@ -2903,6 +2963,7 @@ class ProviderRepository(private val context: Context) {
      * the instance back for good.
      */
     private suspend fun autoRefreshModels(instance: ProviderInstance) {
+        if (!modelListAutoRefresh.value) return
         android.util.Log.i(
             "ProviderRepo",
             "[Restore][DIAG] autoRefreshModels ENTER id=${instance.id} label=${instance.label} " +
@@ -2925,6 +2986,7 @@ class ProviderRepository(private val context: Context) {
      * meant for targeted "user is looking at this picker now" revalidation.
      */
     fun triggerBackgroundRefreshIfStale(scope: kotlinx.coroutines.CoroutineScope) {
+        if (!modelListAutoRefresh.value) return
         val stale = _config.value.instances.filter { it.isEnabled && isInstanceStale(it.id) }
         if (stale.isEmpty()) return
         android.util.Log.i("ProviderRepo", "[ModelList] SWR refresh — ${stale.size} stale instance(s)")
@@ -2943,7 +3005,7 @@ class ProviderRepository(private val context: Context) {
      * rather than the next day.
      * Refreshes run in parallel; failures are logged but don't block other instances.
      */
-    fun refreshAllModelsIfNeeded(scope: kotlinx.coroutines.CoroutineScope) {
+    fun refreshAllModelsIfNeeded(scope: kotlinx.coroutines.CoroutineScope): kotlinx.coroutines.Job {
         // [T-android-startup-prefs-stall] EVERYTHING here, including the
         // daily-flag read, must happen inside the coroutine.
         //
@@ -2957,8 +3019,10 @@ class ProviderRepository(private val context: Context) {
         // The early-return-before-launch shape is what made it main-thread
         // work; moving the read inside costs nothing, because every branch of
         // this function was already asynchronous.
-        scope.launch {
+        return scope.launch {
+            if (!modelListAutoRefresh.value) return@launch
             val key = "lastModelsRefreshDate"
+            val refreshWindowMs = modelRefreshMinutes.value * 60_000L
             val lastMs = prefs.getLong(key, 0L)
             val now = System.currentTimeMillis()
             // [T-android-models-refresh-window] A ROLLING WINDOW, not a
@@ -2976,11 +3040,11 @@ class ProviderRepository(private val context: Context) {
             // continuous use while cutting the worst-case staleness from ~24h
             // to ~6h.
             val elapsed = now - lastMs
-            if (lastMs > 0L && elapsed < MODELS_REFRESH_WINDOW_MS) {
+            if (lastMs > 0L && elapsed < refreshWindowMs) {
                 android.util.Log.i(
                     "ProviderRepo",
                     "[ModelList] refreshAllModelsIfNeeded SKIP — refreshed ${elapsed / 60_000}m ago " +
-                        "(window ${MODELS_REFRESH_WINDOW_MS / 60_000}m)",
+                        "(window ${refreshWindowMs / 60_000}m)",
                 )
                 return@launch
             }
@@ -2993,19 +3057,26 @@ class ProviderRepository(private val context: Context) {
             // launch entirely. Runs on the caller's (IO) scope — does not touch
             // the main thread.
             awaitConfigLoaded()
+            if (!modelListAutoRefresh.value) return@launch
             val enabled = _config.value.instances.filter { it.isEnabled }
             if (enabled.isEmpty()) {
                 android.util.Log.i("ProviderRepo", "[ModelList] refreshAllModelsIfNeeded SKIP — no enabled instances")
                 return@launch
             }
 
+            // Launch, resume and the timer can all wake while the DB is loading.
+            synchronized(refreshPreferences) {
+                if (!modelListAutoRefresh.value) return@launch
+                val latestSweepMs = prefs.getLong(key, 0L)
+                if (latestSweepMs > 0L && now - latestSweepMs < modelRefreshMinutes.value * 60_000L) return@launch
+                prefs.edit().putLong(key, now).apply()
+            }
             android.util.Log.i("ProviderRepo", "[ModelList] refreshAllModelsIfNeeded FIRE — ${enabled.size} instances")
             android.util.Log.i(
                 "ProviderRepo",
                 "[Restore][DIAG] refreshAllModelsIfNeeded enabled providers: " +
                     enabled.joinToString { ei -> "(id=${ei.id}, label=${ei.label})" },
             )
-            prefs.edit().putLong(key, now).apply()
 
             for (instance in enabled) {
                 scope.launch { autoRefreshModels(instance) }

@@ -4,7 +4,7 @@
     <!-- [T-android-user-ask-notify] user_ask background notification. -->
     <!-- [T-tool-preview-longpress-close] Long-press the tool status bar preview -->
     <!-- [T-mcp-oauth-signin-android] MCP browser sign-in (iOS #432) -->
-    <string name="app_name">Minis</string>
+    <string name="app_name">Minis Retry</string>
     <string name="new_chat">Новый чат</string>
     <string name="settings">Настройки</string>
     <string name="providers">Провайдеры</string>
@@ -57,7 +57,7 @@
     <string name="check_update_later">Позже</string>
     <string name="check_update_open_release">Открыть страницу релиза</string>
     <string name="check_update_verify_failed">Загруженный файл не прошёл проверку. Попробуйте ещё раз.</string>
-    <string name="check_update_package_invalid">Загруженный пакет не является более новой версией Minis, поэтому он не установлен.</string>
+    <string name="check_update_package_invalid">Загруженный пакет не является более новой версией Minis Retry, поэтому он не установлен.</string>
     <string name="check_update_checking">Проверка…</string>
     <string name="check_update_up_to_date">У вас установлена последняя версия.</string>
     <string name="check_update_no_release">Релизы пока не опубликованы.</string>
@@ -122,8 +122,8 @@
     <string name="overlay_completion_cancelled">Отменено</string>
     <string name="overlay_completion_timeout">Время истекло</string>
     <string name="a11y_repair_dialog_title">Специальные возможности отключены</string>
-    <string name="a11y_repair_dialog_message_shizuku">Minis потерял разрешение специальных возможностей — это происходит после принудительной остановки приложения. Shizuku доступен и может восстановить его сразу, не открывая настройки.</string>
-    <string name="a11y_repair_dialog_message_manual">Minis потерял разрешение специальных возможностей — это происходит после принудительной остановки приложения. Включите Minis снова в «Настройки → Специальные возможности».</string>
+    <string name="a11y_repair_dialog_message_shizuku">Minis Retry потерял разрешение специальных возможностей — это происходит после принудительной остановки приложения. Shizuku доступен и может восстановить его сразу, не открывая настройки.</string>
+    <string name="a11y_repair_dialog_message_manual">Minis Retry потерял разрешение специальных возможностей — это происходит после принудительной остановки приложения. Включите Minis Retry снова в «Настройки → Специальные возможности».</string>
     <string name="a11y_repair_action_repair">Восстановить</string>
     <string name="a11y_repair_action_open_settings">Открыть настройки</string>
     <string name="a11y_repair_cancel">Не сейчас</string>
@@ -135,7 +135,7 @@
     <string name="a11y_repair_failed">Не удалось восстановить — включите в настройках</string>
     <string name="a11y_repair_footer_shizuku">Android удаляет разрешение специальных возможностей при каждой принудительной остановке приложения и не восстанавливает его автоматически. Shizuku может записать его напрямую.</string>
     <string name="a11y_repair_footer_manual">Android удаляет разрешение специальных возможностей при каждой принудительной остановке приложения и не восстанавливает его автоматически. Установите и авторизуйте Shizuku, чтобы восстанавливать одним касанием.</string>
-    <string name="bg_service_notification_title">Agent Minis активен</string>
+    <string name="bg_service_notification_title">Agent Minis Retry активен</string>
     <string name="bg_service_notification_text">%1$s | %2$s | %3$s</string>
     <string name="bg_service_notification_text_running">%1$s | %2$s</string>
     <string name="bg_service_notification_title_completed">Задача выполнена</string>
@@ -313,7 +313,7 @@
     <string name="settings_section_logs">Журналы</string>
     <string name="settings_logs_subtitle">Просмотр и экспорт журналов приложения</string>
     <string name="settings_section_about">О приложении</string>
-    <string name="settings_about_minis">О Minis</string>
+    <string name="settings_about_minis">О Minis Retry</string>
     <string name="settings_about_subtitle">Версия и информация о проекте</string>
     <string name="settings_privacy_policy">Политика конфиденциальности</string>
     <string name="settings_feedback">Обратная связь</string>
@@ -1786,26 +1786,26 @@
     <string name="system_permissions_title">Системные разрешения</string>
     <string name="system_permissions_subtitle">Разрешения уровня ОС, предоставленные в системных Настройках</string>
     <string name="system_permissions_section_a11y">Спец. возможности</string>
-    <string name="system_permissions_a11y_row">Служба спец. возможностей Minis</string>
+    <string name="system_permissions_a11y_row">Служба спец. возможностей Minis Retry</string>
     <string name="system_permissions_a11y_enabled">Включено — android-a11y-cli готов к работе</string>
     <string name="system_permissions_a11y_disabled">Отключено — нажмите, чтобы включить в системных Настройках</string>
-    <string name="system_permissions_a11y_footer">Требуется для android-a11y-cli для чтения дерева UI, внедрения жестов и мониторинга событий. Без этого Minis Agent не смогут управлять другими приложениями. Включите переключатель под Minis на следующем экране.</string>
+    <string name="system_permissions_a11y_footer">Требуется для android-a11y-cli для чтения дерева UI, внедрения жестов и мониторинга событий. Без этого Minis Retry Agent не смогут управлять другими приложениями. Включите переключатель под Minis Retry на следующем экране.</string>
     <string name="system_permissions_a11y_oem_header">Служба постоянно завершается?</string>
     <string name="system_permissions_a11y_oem_footer">%1$s может показать «эта служба не работает» и остановить службу специальных возможностей в фоне. Добавьте приложение в список автозапуска и снимите ограничение батареи, чтобы служба оставалась подключённой.</string>
     <string name="system_permissions_a11y_oem_autostart">Добавить в список автозапуска</string>
-    <string name="system_permissions_a11y_oem_autostart_sub">Откройте менеджер автозапуска и включите Minis</string>
+    <string name="system_permissions_a11y_oem_autostart_sub">Откройте менеджер автозапуска и включите Minis Retry</string>
     <string name="system_permissions_a11y_oem_battery">Снять фоновое ограничение или ограничение батареи</string>
     <string name="system_permissions_a11y_oem_battery_sub">Установите расход батареи в «Без ограничений»</string>
     <string name="system_permissions_a11y_restricted_header">Переключатель неактивен? («Ограниченная настройка»)</string>
-    <string name="system_permissions_a11y_restricted_footer">Android блокирует переключатель специальных возможностей для приложений, установленных из загруженного APK-файла. Это политика безопасности системы, а не ошибка Minis — с вашей установкой всё в порядке. Разрешение ограниченных настроек лишь возвращает переключатель в рабочее состояние; само по себе оно ничего не предоставляет, и вы по-прежнему решаете, включать службу или нет.</string>
+    <string name="system_permissions_a11y_restricted_footer">Android блокирует переключатель специальных возможностей для приложений, установленных из загруженного APK-файла. Это политика безопасности системы, а не ошибка Minis Retry — с вашей установкой всё в порядке. Разрешение ограниченных настроек лишь возвращает переключатель в рабочее состояние; само по себе оно ничего не предоставляет, и вы по-прежнему решаете, включать службу или нет.</string>
     <string name="system_permissions_a11y_restricted_manual">Разрешить ограниченные настройки</string>
     <string name="system_permissions_a11y_restricted_shizuku">Разрешить ограниченные настройки через Shizuku</string>
-    <string name="system_permissions_a11y_restricted_shizuku_sub">Одно нажатие — снимает флаг, не выходя из Minis</string>
+    <string name="system_permissions_a11y_restricted_shizuku_sub">Одно нажатие — снимает флаг, не выходя из Minis Retry</string>
     <string name="system_permissions_a11y_restricted_working">Разрешение…</string>
     <string name="system_permissions_a11y_restricted_failed">Не удалось — выполните шаги вручную ниже</string>
-    <string name="a11y_service_label">Спец. возможности Minis</string>
-    <string name="a11y_service_description">Позволяет Minis читать структуру экранного UI, выполнять нажатия и жесты и получать системные события от имени Minis Agent, вызывающих android-a11y-cli.</string>
-    <string name="a11y_service_summary">Бэкенд автоматизации UI-слоя для Minis</string>
+    <string name="a11y_service_label">Спец. возможности Minis Retry</string>
+    <string name="a11y_service_description">Позволяет Minis Retry читать структуру экранного UI, выполнять нажатия и жесты и получать системные события от имени Minis Retry Agent, вызывающих android-a11y-cli.</string>
+    <string name="a11y_service_summary">Бэкенд автоматизации UI-слоя для Minis Retry</string>
     <string name="back">Назад</string>
     <string name="sessionlist_welcome_title">Добро пожаловать в Minis</string>
     <string name="sessionlist_welcome_subtitle">Ваш первый Agent на устройстве почти готов.</string>
@@ -1819,7 +1819,7 @@
     <string name="sessionlist_welcome_step3_locked">Сначала завершите шаг 2</string>
     <string name="sessionlist_welcome_restore_backup">Есть резервная копия? Восстановите из неё</string>
     <string name="sessionlist_welcome_step_done">Готово</string>
-    <string name="webapp_activity_label">Веб-приложение Minis</string>
+    <string name="webapp_activity_label">Веб-приложение Minis Retry</string>
     <string name="webapp_source_missing">Исходный файл больше не существует.</string>
     <string name="webapp_external_nav_blocked">Внешний переход заблокирован.</string>
     <string name="webapp_pin_unsupported">Этот лаунчер не поддерживает закрепление ярлыков.</string>
@@ -1836,7 +1836,7 @@
     <string name="attachment_file_missing">Этот файл больше не существует.</string>
     <string name="attachment_image_original_missing">Оригинала больше нет. Это уменьшенная копия, отправленная модели.</string>
     <string name="webapp_source_missing_body">Файл, на котором основан этот ярлык, был перемещён или удалён.</string>
-    <string name="webapp_open_in_minis">Открыть в Minis</string>
+    <string name="webapp_open_in_minis">Открыть в Minis Retry</string>
     <string name="webapp_action_close">Закрыть</string>
     <string name="webapp_action_fullscreen">Полноэкранный режим</string>
     <string name="webapp_action_exit_fullscreen">Выйти из полноэкранного режима</string>
@@ -2646,14 +2646,14 @@
         <item quantity="many">%1$d ходов</item>
         <item quantity="other">%1$d хода</item>
     </plurals>
-    <string name="a11y_repair_footer_direct">Android снимает разрешение специальных возможностей при каждой принудительной остановке приложения и не восстанавливает его автоматически. Minis может восстановить его с помощью разрешения, которое вы дали.</string>
+    <string name="a11y_repair_footer_direct">Android снимает разрешение специальных возможностей при каждой принудительной остановке приложения и не восстанавливает его автоматически. Minis Retry может восстановить его с помощью разрешения, которое вы дали.</string>
     <string name="a11y_stuck_dialog_title">Специальные возможности не работают</string>
-    <string name="a11y_stuck_dialog_message">Android показывает Minis как включённый, но служба не запущена. Shizuku может перезапустить её сейчас. Другие службы специальных возможностей не затрагиваются.</string>
+    <string name="a11y_stuck_dialog_message">Android показывает Minis Retry как включённый, но служба не запущена. Shizuku может перезапустить её сейчас. Другие службы специальных возможностей не затрагиваются.</string>
     <string name="a11y_restart_row">Перезапустить службу специальных возможностей</string>
-    <string name="a11y_restart_row_sub">Android показывает Minis как включённый, но служба не запущена</string>
-    <string name="a11y_restart_failed">Не удалось перезапустить — выключите и снова включите Minis в настройках</string>
-    <string name="a11y_restart_footer">Shizuku удаляет запись Minis и добавляет её обратно, чтобы Android снова запустил службу. Другие службы специальных возможностей не затрагиваются.</string>
-    <string name="a11y_restart_footer_direct">Minis удаляет свою запись и добавляет её обратно, чтобы Android снова запустил службу, используя разрешение, которое вы дали. Другие службы специальных возможностей не затрагиваются.</string>
+    <string name="a11y_restart_row_sub">Android показывает Minis Retry как включённый, но служба не запущена</string>
+    <string name="a11y_restart_failed">Не удалось перезапустить — выключите и снова включите Minis Retry в настройках</string>
+    <string name="a11y_restart_footer">Shizuku удаляет запись Minis Retry и добавляет её обратно, чтобы Android снова запустил службу. Другие службы специальных возможностей не затрагиваются.</string>
+    <string name="a11y_restart_footer_direct">Minis Retry удаляет свою запись и добавляет её обратно, чтобы Android снова запустил службу, используя разрешение, которое вы дали. Другие службы специальных возможностей не затрагиваются.</string>
     <string name="a11y_keep_online_title">Поддерживать специальные возможности</string>
     <string name="a11y_keep_online_state_on">Включено</string>
     <string name="a11y_keep_online_state_off">Выкл.</string>
@@ -2662,13 +2662,13 @@
     <string name="a11y_keep_online_show_less">Показать меньше</string>
     <string name="a11y_keep_online_dialog_title">Поддерживать специальные возможности?</string>
     <string name="a11y_keep_online_benefits">Преимущества</string>
-    <string name="a11y_keep_online_benefit_shizuku">Shizuku не нужен для поддержки: после одного разрешения Minis может восстановить специальные возможности, даже если Shizuku перезапустится или остановится.</string>
-    <string name="a11y_keep_online_benefit_no_tap">Не нужно каждый раз нажимать «Исправить»: если система сбросит или заблокирует специальные возможности, Minis повторит попытку в фоне до 2 раз.</string>
+    <string name="a11y_keep_online_benefit_shizuku">Shizuku не нужен для поддержки: после одного разрешения Minis Retry может восстановить специальные возможности, даже если Shizuku перезапустится или остановится.</string>
+    <string name="a11y_keep_online_benefit_no_tap">Не нужно каждый раз нажимать «Исправить»: если система сбросит или заблокирует специальные возможности, Minis Retry повторит попытку в фоне до 2 раз.</string>
     <string name="a11y_keep_online_benefit_interruptions">Меньше сбоев: запланированные задачи и запуски агента реже завершаются ошибкой из-за отключения специальных возможностей.</string>
-    <string name="a11y_keep_online_benefit_only_minis">Затрагивает только Minis: TalkBack и другие службы специальных возможностей остаются нетронутыми.</string>
+    <string name="a11y_keep_online_benefit_only_minis">Затрагивает только Minis Retry: TalkBack и другие службы специальных возможностей остаются нетронутыми.</string>
     <string name="a11y_keep_online_benefit_turn_off">Можно выключить в любой момент: при выключении переключателя разрешение отзывается.</string>
     <string name="a11y_keep_online_notes">Важно знать</string>
-    <string name="a11y_keep_online_note_permission">Это даёт системное разрешение «изменение защищённых настроек». Minis использует его только для восстановления собственной записи специальных возможностей.</string>
+    <string name="a11y_keep_online_note_permission">Это даёт системное разрешение «изменение защищённых настроек». Minis Retry использует его только для восстановления собственной записи специальных возможностей.</string>
     <string name="a11y_keep_online_note_your_choice">Если вы сами выключите эту функцию, она не включится автоматически. Если приложение принудительно остановлено, оно восстанавливается не более одного раза после перезапуска, и вы получаете уведомление.</string>
     <string name="a11y_keep_online_note_notified">Вы получаете уведомление при каждом автоматическом восстановлении.</string>
     <string name="a11y_keep_online_allow">Разрешить и включить</string>
@@ -2676,11 +2676,11 @@
     <string name="a11y_keep_online_unavailable_no_shizuku">Нужен Shizuku, который не запущен или не авторизован.</string>
     <string name="a11y_keep_online_unavailable_first_use">Доступно после того, как служба специальных возможностей была включена хотя бы один раз.</string>
     <string name="a11y_keep_online_refused">Android отклонил разрешение. На телефонах Xiaomi включите «Отладка по USB (настройки безопасности)» в параметрах разработчика и повторите попытку. Ручное исправление по-прежнему работает.</string>
-    <string name="a11y_keep_online_revoke_pending">Отзыв ожидает: разрешение сохраняется до следующего подключения Shizuku, когда оно будет отозвано, или до удаления Minis. Minis перестал его использовать.</string>
+    <string name="a11y_keep_online_revoke_pending">Отзыв ожидает: разрешение сохраняется до следующего подключения Shizuku, когда оно будет отозвано, или до удаления Minis Retry. Minis Retry перестал его использовать.</string>
     <string name="a11y_keep_online_channel">Восстановление специальных возможностей</string>
-    <string name="a11y_keep_online_restored">Специальные возможности Minis восстановлены автоматически.</string>
+    <string name="a11y_keep_online_restored">Специальные возможности Minis Retry восстановлены автоматически.</string>
     <string name="a11y_keep_online_failed">Не удалось восстановить специальные возможности</string>
-    <string name="a11y_keep_online_restored_body">Служба специальных возможностей Minis была удалена или остановлена, и теперь она снова подключена. Нажмите, чтобы посмотреть.</string>
+    <string name="a11y_keep_online_restored_body">Служба специальных возможностей Minis Retry была удалена или остановлена, и теперь она снова подключена. Нажмите, чтобы посмотреть.</string>
     <string name="a11y_keep_online_failed_body">Нажмите, чтобы исправить самостоятельно.</string>
     <string name="a11y_keep_online_stopped">Автоматическое восстановление остановлено</string>
     <string name="a11y_keep_online_action_view">Просмотр</string>
@@ -2730,10 +2730,10 @@
     <string name="settings_dynamic_island_not_allowed">Android 16 установлена, но система не позволяет Minis показывать Live Updates. Переключатель Live Updates для Minis может быть выключен, или система не предоставляет Live Updates приложениям.</string>
     <string name="settings_dynamic_island_open_settings">Открыть настройки Live Updates</string>
     <string name="restore_provider_look_alike">Провайдеры: «%1$s» из копии похож на «%2$s», уже имеющийся на этом устройстве (тот же тип и адрес). Сохранены оба, каждый со своими моделями. Если лишний не нужен, удалите его в «Настройки → Провайдеры».</string>
-    <string name="system_permissions_a11y_restricted_manual_steps">Сначала попробуйте включить Minis в разделе «Специальные возможности». Если Android блокирует это, найдите в запросе пункт «Разрешить ограниченные настройки». Иначе найдите его на странице информации о приложении: он может быть в меню ⋮ или ниже на странице.</string>
+    <string name="system_permissions_a11y_restricted_manual_steps">Сначала попробуйте включить Minis Retry в разделе «Специальные возможности». Если Android блокирует это, найдите в запросе пункт «Разрешить ограниченные настройки». Иначе найдите его на странице информации о приложении: он может быть в меню ⋮ или ниже на странице.</string>
     <string name="system_permissions_a11y_restricted_manual_open">Открывает страницу информации о приложении</string>
-    <string name="system_permissions_a11y_restricted_possible">Если переключатель Minis неактивен, возможно, Android блокирует его, потому что эта копия установлена из загруженного APK-файла. Если его можно включить, игнорируйте это.</string>
-    <string name="system_permissions_a11y_restricted_already">Уже разрешили? Включите Minis в «Настройки → Специальные возможности». Это уведомление исчезнет, когда служба будет включена.</string>
+    <string name="system_permissions_a11y_restricted_possible">Если переключатель Minis Retry неактивен, возможно, Android блокирует его, потому что эта копия установлена из загруженного APK-файла. Если его можно включить, игнорируйте это.</string>
+    <string name="system_permissions_a11y_restricted_already">Уже разрешили? Включите Minis Retry в «Настройки → Специальные возможности». Это уведомление исчезнет, когда служба будет включена.</string>
     <string name="user_ask_notify_waiting">Ожидание разрешения…</string>
     <string name="user_ask_notify_unsent">Вопрос не опубликован: разрешение на уведомления выключено.</string>
     <string name="user_ask_notify_no_permission">Разрешение на уведомления выключено, поэтому ничего нельзя опубликовать.</string>

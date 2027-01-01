@@ -79,6 +79,7 @@ class BackupImporter(
          * an existing value, as before.
          */
         val overwrite: Set<String> = emptySet(),
+        val extras: Set<RetryExtra> = emptySet(),
     )
 
     /** [FIX-261105-10] keep_both.md §1. `replace` is reserved for P0. */
@@ -265,7 +266,23 @@ class BackupImporter(
             report.indexLinesRejected = decodedIndex.rejected.size
             val wanted = options.categories
                 ?: manifest.categories.keys.mapNotNull(BackupCategory::fromKey).toSet()
-            wantedKeys = wanted.map { it.key }
+            val remap = mutableMapOf<String,String>()
+            val extras = options.extras.intersect(RetryExtra.available(manifest))
+            wantedKeys = wanted.map { it.key } + extras.map { it.key }
+            // Parse before writes. Do not accept unlisted files, ambiguous
+            // plaintext siblings or diagnostic bypasses for these settings.
+            val payloads = mutableMapOf<RetryExtra, RetryPayload>()
+            for (extra in extras) {
+                val payload = try {
+                    require(!options.skipIntegrityCheck)
+                    if (keys != null) require(File(root, "manifest.mac").isFile && !File(root, extra.path).exists())
+                    if (keys != null && extra == RetryExtra.RETRY) require(!File(root, RetryExtra.LEGACY_SCOPE).exists())
+                    RetryArchive.read(work, extra, manifest)
+                } catch (e: kotlinx.coroutines.CancellationException) { throw e }
+                catch (_: Exception) { null }
+                if (payload != null) payloads[extra] = payload
+                else report.categories.add(CategoryReport(extra.key, failed = context.getString(com.openminis.app.R.string.rx_invalid)))
+            }
 
             // Order matters: chats writes sessions before the messages that
             // reference them.
@@ -297,7 +314,7 @@ class BackupImporter(
                         BackupCategory.SKILLS -> importSkills(work, fileIndex)
                         BackupCategory.MEMORY -> importMemory(work)
                         BackupCategory.MCP_SERVERS -> importMcpServers(work)
-                        BackupCategory.PROVIDERS -> importProviders(work)
+                        BackupCategory.PROVIDERS -> importProviders(work, remap)
                         BackupCategory.ENVIRONMENT_VARIABLES -> importEnvironmentVariables(work, options.overwrite)
                         else -> null
                     }
@@ -336,6 +353,35 @@ class BackupImporter(
                     // promised is the signal that matters, and it is easy to
                     // miss inside a line of counters.
                     shortfallWarning(it, total)?.let { line -> AppLogger.warning(TAG, line) }
+                }
+            }
+
+            if (payloads.isNotEmpty()) {
+                val repo = providerRepository ?: app?.providerRepositoryOrNull
+                repo?.awaitConfigLoaded()
+                val ids = repo?.config?.value?.modelGroups.orEmpty().map { it.id }.toSet()
+                for ((extra, payload) in payloads) {
+                    coroutineContext.ensureActive()
+                    val result = CategoryReport(extra.key)
+                    try {
+                        if (extra == RetryExtra.REFRESH) {
+                            checkNotNull(repo).restoreRefreshSettings(payload.values.getValue("enabled").toBooleanStrict(),
+                                payload.values.getValue("minutes").toInt())
+                        } else {
+                            com.openminis.app.data.model.RequestRetryStore.update(context, durable = true) { raw ->
+                                result.skipped = RetryArchive.merge(extra, payload, ids, remap, raw)
+                            }
+                        }
+                        result.updated = 1 + payload.groups.size - result.skipped
+                        if (result.skipped != 0) {
+                            val warning = context.getString(com.openminis.app.R.string.rx_skipped,
+                                context.getString(extra.title), result.skipped)
+                            result.warnings.add(warning)
+                            report.warnings.add(warning)
+                        }
+                    } catch (e: kotlinx.coroutines.CancellationException) { throw e }
+                    catch (_: Exception) { result.failed = context.getString(com.openminis.app.R.string.rx_invalid) }
+                    report.categories.add(result)
                 }
             }
 
@@ -1036,7 +1082,7 @@ class BackupImporter(
      * same-name-merged groups to updated. credentialsRestored/Kept come from
      * the secrets restore and drive the UI's credentials message.
      */
-    private suspend fun importProviders(root: File): CategoryReport {
+    private suspend fun importProviders(root: File, remap: MutableMap<String,String>): CategoryReport {
         val report = CategoryReport(BackupCategory.PROVIDERS.key)
         val repo = providerRepository ?: app?.providerRepositoryOrNull ?: run {
             report.failed = "provider repository unavailable"
@@ -1095,6 +1141,7 @@ class BackupImporter(
         // still naming the backup's id - the chats restored just before, a
         // scheduled task - would point at a group that no longer exists.
         val groupIdRewrites = merge.groupIdRewrites
+        remap.putAll(groupIdRewrites)
         if (groupIdRewrites.isNotEmpty()) {
             rewriteSessionGroupBindings(groupIdRewrites)
             rewriteScheduledTaskGroupBindings(groupIdRewrites)

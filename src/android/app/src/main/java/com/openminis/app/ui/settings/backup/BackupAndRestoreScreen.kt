@@ -92,6 +92,7 @@ import com.openminis.app.data.DeviceIdentity
 import com.openminis.app.ui.settings.SettingsSwitch
 import com.openminis.app.R
 import com.openminis.app.backup.BackupCategory
+import com.openminis.app.backup.RetryExtra
 import com.openminis.app.backup.BackupFormat
 import com.openminis.app.backup.BackupHistory
 import com.openminis.app.ui.components.MinisMenu
@@ -305,6 +306,7 @@ private fun BackupTab(
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val selected by vm.selected.collectAsState()
+    val extras by vm.exportExtras.collectAsState()
     val encrypt by vm.encrypt.collectAsState()
     val maxFileSizeMB by vm.maxFileSizeMB.collectAsState()
     // [T-android-backup-run-controller] The backup's own flag, not the
@@ -399,6 +401,8 @@ private fun BackupTab(
             )
         }
     }
+
+    RetryBackupRows(vm, RetryExtra.entries.toSet(), extras, running, false)
 
     // -- Encryption --
     SettingsSection(
@@ -541,7 +545,7 @@ private fun BackupTab(
             // Device / Share, and the result card says it is not saved outside
             // the app yet — so the "reads as success" problem the old gate
             // guarded against is answered in words, not by a dead button.
-            enabled = running || (selected.isNotEmpty() && passphraseValid),
+            enabled = running || ((selected.isNotEmpty() || extras.isNotEmpty()) && passphraseValid),
             colors = if (running) {
                 androidx.compose.material3.ButtonDefaults.buttonColors(
                     containerColor = MaterialTheme.colorScheme.error,
@@ -583,7 +587,7 @@ private fun BackupTab(
             // destination" is now information about where the package will
             // (not) go, not a reason the button is disabled.
             val hint = when {
-                selected.isEmpty() -> stringResource(R.string.backup_needs_category)
+                selected.isEmpty() && extras.isEmpty() -> stringResource(R.string.backup_needs_category)
                 encrypt && passphrase.isEmpty() -> stringResource(R.string.backup_needs_passphrase)
                 destinations.none { it.enabled } -> stringResource(R.string.backup_no_destination_hint)
                 else -> null
@@ -1002,6 +1006,7 @@ private fun RestoreTab(
     val status by vm.statusText.collectAsState()
     val pending by vm.pending.collectAsState()
     val restoreSelected by vm.restoreSelected.collectAsState()
+    val extras by vm.restoreExtras.collectAsState()
     val report by vm.report.collectAsState()
     val error by vm.errorText.collectAsState()
 
@@ -1175,6 +1180,7 @@ private fun RestoreTab(
         }
     }
 
+    RetryBackupRows(vm, RetryExtra.available(p.manifest), extras, running, true)
     // Passphrase (only if encrypted).
     if (p.manifest.encryption != null) {
         SettingsSection(
@@ -1235,7 +1241,7 @@ private fun RestoreTab(
         RestoreProgressSection(
             vm = vm,
             running = running,
-            enabled = !running && restoreSelected.isNotEmpty(),
+            enabled = !running && (restoreSelected.isNotEmpty() || extras.isNotEmpty()),
             statusText = status,
             onStart = {
                 restoreFocus.clearFocus(force = true)
@@ -1290,7 +1296,7 @@ private fun RestoreReport(
     val issues = restoreIssues(report)
     val lines = issues.map { issue ->
         val name = BackupCategory.fromKey(issue.categoryKey)
-            ?.let { stringResource(categoryNameRes(it)) } ?: issue.categoryKey
+            ?.let { stringResource(categoryNameRes(it)) } ?: categoryLabel(issue.categoryKey)
         issue.severity to when (issue.kind) {
             RestoreIssueKind.FAILED ->
                 stringResource(R.string.backup_report_failed, name, issue.detail.orEmpty())
@@ -1864,7 +1870,8 @@ private fun CategorySwitchRow(
  */
 @Composable
 internal fun categoryLabel(key: String): String =
-    BackupCategory.fromKey(key)?.let { stringResource(categoryNameRes(it)) } ?: key
+    BackupCategory.fromKey(key)?.let { stringResource(categoryNameRes(it)) }
+        ?: RetryExtra.entries.firstOrNull { it.key == key }?.let { stringResource(it.title) } ?: key
 
 /** Localized display name per category. */
 internal fun categoryNameRes(cat: BackupCategory): Int = when (cat) {
@@ -2127,3 +2134,22 @@ private fun reportNoticeColor(): Color =
     } else {
         Color(0xFFB45309)
     }
+
+@Composable
+private fun RetryBackupRows(vm: BackupViewModel, choices: Set<RetryExtra>, checked: Set<RetryExtra>,
+    running: Boolean, restoring: Boolean) {
+    if (choices.isEmpty()) return
+    SettingsSection(header = stringResource(R.string.rx_addons),
+        footer = stringResource(if (restoring) R.string.rx_restore else R.string.rx_backup)) {
+        choices.forEachIndexed { index, item ->
+            CategorySwitchRow(title = stringResource(item.title),
+                icon = when (item) {
+                    RetryExtra.WINDOW -> Icons.Outlined.Forum
+                    RetryExtra.RETRY -> Icons.Outlined.Terminal
+                    RetryExtra.REFRESH -> Icons.Outlined.Link
+                }, iconColor = Color(0xFF5856D6), checked = item in checked,
+                onCheckedChange = { vm.toggleExtra(item, it, restoring) }, enabled = !running,
+                showDivider = index != choices.size - 1)
+        }
+    }
+}

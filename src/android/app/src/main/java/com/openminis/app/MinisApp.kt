@@ -1184,8 +1184,21 @@ class MinisApp : Application(), ImageLoaderFactory {
         // Initialize speech-recognition adapter layer (system + provider engines).
         com.openminis.app.speech.SpeechRecognitionManager.init(this)
 
-        // Refresh model lists once per calendar day (mirrors iOS MinisApp.swift).
-        // Runs per-instance in parallel; `autoRefreshModels` skips instances with custom models.
+        // Keep one interval timer only while the process is in the foreground.
+        androidx.lifecycle.ProcessLifecycleOwner.get().lifecycle.addObserver(
+            object : androidx.lifecycle.DefaultLifecycleObserver {
+                private var timer: kotlinx.coroutines.Job? = null
+                override fun onStart(owner: androidx.lifecycle.LifecycleOwner) {
+                    timer?.cancel()
+                    timer = providerRepository.watchModelRefresh()
+                }
+                override fun onStop(owner: androidx.lifecycle.LifecycleOwner) {
+                    timer?.cancel()
+                    timer = null
+                }
+            },
+        )
+        // Retain the cold-start and activity resume checks for catch-up.
         providerRepository.refreshAllModelsIfNeeded(
             kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO)
         )

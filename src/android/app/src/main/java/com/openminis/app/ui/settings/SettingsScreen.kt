@@ -24,6 +24,7 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.Lan
 import androidx.compose.material.icons.outlined.Dns
+import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.Router
 import androidx.compose.material.icons.outlined.VpnLock
 import androidx.compose.material.icons.outlined.BarChart
@@ -45,7 +46,7 @@ import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.Groups
 import androidx.compose.material.icons.outlined.Handyman
 import androidx.compose.material.icons.outlined.Psychology
-import androidx.compose.material.icons.automirrored.outlined.Send
+import com.openminis.app.RetryProject.Target
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Shield
 import androidx.compose.material.icons.outlined.Terminal
@@ -83,6 +84,7 @@ fun SettingsScreen(
     onBack: () -> Unit,
     onProvidersClick: () -> Unit,
     onModelGroupsClick: () -> Unit,
+    onRequestRetryClick: () -> Unit = {},
     onRootfsClick: () -> Unit = {},
     onBackupClick: () -> Unit = {},
     onEnvVarsClick: () -> Unit = {},
@@ -172,6 +174,14 @@ fun SettingsScreen(
                     subtitle = stringResource(R.string.settings_model_groups_subtitle),
                     onClick = onModelGroupsClick,
                     selected = selectedRow == "ModelGroups",
+                )
+                SettingsItem(
+                    icon = Icons.Outlined.Refresh,
+                    iconColor = Color(0xFF007AFF),
+                    title = stringResource(R.string.rr_title),
+                    subtitle = stringResource(R.string.rr_subtitle),
+                    onClick = onRequestRetryClick,
+                    selected = selectedRow == "RequestRetry",
                 )
                 SettingsItem(
                     icon = Icons.Outlined.BarChart,
@@ -494,114 +504,45 @@ fun SettingsScreen(
     }
 
     if (showFeedbackSheet) {
+        var choice by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf<Target?>(null) }
         ModalBottomSheet(onDismissRequest = { showFeedbackSheet = false }) {
-            Column(modifier = Modifier.padding(bottom = 24.dp)) {
-                FeedbackSheetItem(
-                    icon = Icons.Outlined.BugReport,
-                    title = stringResource(R.string.settings_submit_github_issues),
-                    onClick = {
-                        showFeedbackSheet = false
-                        openExternalUrl(context, buildBugReportUrl(context))
-                    },
-                )
-                FeedbackSheetItem(
-                    icon = Icons.AutoMirrored.Outlined.Send,
-                    title = stringResource(R.string.settings_feedback_telegram),
-                    onClick = {
-                        showFeedbackSheet = false
-                        openExternalUrl(context, "https://t.me/+2NzhOJuzRyI1YmM1")
-                    },
-                )
-                FeedbackSheetItem(
-                    icon = Icons.Outlined.Email,
-                    title = stringResource(R.string.settings_feedback_email),
-                    onClick = {
-                        showFeedbackSheet = false
-                        openExternalUrl(context, buildFeedbackMailto(context))
-                    },
-                )
+            Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
+                val target = choice
+                if (target == null) {
+                    Text(stringResource(R.string.retry_which), Modifier.padding(horizontal = 24.dp),
+                        style = MaterialTheme.typography.titleMedium)
+                    com.openminis.app.ui.settings.SettingsSection {
+                        SettingsRow(stringResource(R.string.retry_retry), stringResource(R.string.retry_retry_note),
+                            onClick = { choice = Target.RETRY })
+                        SettingsRow(stringResource(R.string.retry_general), stringResource(R.string.retry_general_note),
+                            onClick = { choice = Target.ORIGINAL }, showDivider = false)
+                    }
+                } else {
+                    Text(stringResource(if (target == Target.RETRY) R.string.retry_retry else R.string.retry_general),
+                        Modifier.padding(horizontal = 24.dp), style = MaterialTheme.typography.titleMedium)
+                    com.openminis.app.ui.settings.SettingsSection(footer = stringResource(R.string.retry_review)) {
+                        SettingsRow(stringResource(R.string.settings_submit_github_issues),
+                            subtitle = target.project.removePrefix("https://github.com/"),
+                            icon = Icons.Outlined.BugReport, onClick = {
+                                val url = target.issue(FeedbackEnvironment.current(context).issueBody())
+                                showFeedbackSheet = false
+                                openExternalUrl(context, url)
+                            })
+                        SettingsRow(stringResource(R.string.settings_feedback_email), subtitle = target.inbox,
+                            icon = Icons.Outlined.Email, onClick = {
+                                val url = target.mail(FeedbackEnvironment.current(context).mailBody())
+                                showFeedbackSheet = false
+                                openExternalUrl(context, url)
+                            }, showDivider = false)
+                    }
+                    androidx.compose.material3.TextButton(onClick = { choice = null },
+                        modifier = Modifier.padding(horizontal = 16.dp)) { Text(stringResource(R.string.retry_change)) }
+                }
             }
         }
     }
 }
 
-@Composable
-private fun FeedbackSheetItem(
-    icon: ImageVector,
-    title: String,
-    onClick: () -> Unit,
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick)
-            .padding(horizontal = 20.dp, vertical = 14.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.size(22.dp),
-        )
-        Spacer(Modifier.width(16.dp))
-        Text(
-            text = title,
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurface,
-        )
-    }
-}
-
-/**
- * Build the GitHub Issues "new bug report" URL with the body pre-filled
- * from the existing bug-report template. Platform / OS version / app
- * version / device model are injected so the report arrives ready to
- * triage instead of asking the user to fill in environment details.
- *
- * URL shape:
- *   https://github.com/OpenMinis/OpenMinis/issues/new
- *     ?template=bug_report.md
- *     &title=[Bug]
- *     &body=<percent-encoded markdown>
- *
- * The body is a Markdown template with sections for Problem Summary,
- * Basic Information (table — auto-filled), Steps to Reproduce, Error
- * Details (fenced code block), Expected Behavior, and Additional
- * Information.
- */
-private fun buildBugReportUrl(context: android.content.Context): String {
-    // [FIX-261030-14] Body built by FeedbackEnvironment so it can be tested;
-    // it carries HarmonyOS, the sandbox mode and PRoot's seccomp state.
-    val body = FeedbackEnvironment.current(context).issueBody()
-
-    val encodedBody = java.net.URLEncoder.encode(body, "UTF-8")
-    // Title carries a "[Bug] " prefix with a trailing space so the cursor
-    // lands after it on GitHub's page; encode the space as %20 explicitly
-    // since URLEncoder turns spaces into '+' which GitHub also accepts but
-    // the spec calls for the literal "[Bug] " form.
-    val title = java.net.URLEncoder.encode("[Bug] ", "UTF-8")
-    return "https://github.com/OpenMinis/OpenMinis/issues/new" +
-        "?template=bug_report.md" +
-        "&title=$title" +
-        "&body=$encodedBody"
-}
-
-/**
- * Compose a `mailto:` URL with a prefilled subject and body that include
- * app version, Android version, and device model. Mirrors iOS
- * `ContentView.makeFeedbackEmailURL()`.
- */
-private fun buildFeedbackMailto(context: android.content.Context): String {
-    val body = FeedbackEnvironment.current(context).mailBody()
-    val subject = java.net.URLEncoder.encode("Minis Feedback", "UTF-8")
-    val encodedBody = java.net.URLEncoder.encode(body, "UTF-8")
-    return "mailto:dev@openminis.app?subject=$subject&body=$encodedBody"
-}
-
-/**
- * A grouped settings section with header and optional footer, matching iOS grouped List sections.
- */
 @Composable
 private fun SettingsSection(
     title: String,

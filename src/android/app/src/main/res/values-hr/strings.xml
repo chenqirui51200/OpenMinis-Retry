@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Minis</string>
+    <string name="app_name">Minis Retry</string>
     <string name="new_chat">Novi razgovor</string>
     <string name="settings">Postavke</string>
     <string name="providers">Pružatelji</string>
@@ -57,7 +57,7 @@
     <string name="check_update_later">Kasnije</string>
     <string name="check_update_open_release">Otvori stranicu izdanja</string>
     <string name="check_update_verify_failed">Preuzeta datoteka nije prošla provjeru. Pokušajte ponovno.</string>
-    <string name="check_update_package_invalid">Preuzeti paket nije novija verzija aplikacije Minis pa nije instaliran.</string>
+    <string name="check_update_package_invalid">Preuzeti paket nije novija verzija aplikacije Minis Retry pa nije instaliran.</string>
     <string name="check_update_checking">Provjera…</string>
     <string name="check_update_up_to_date">Koristite najnoviju verziju.</string>
     <string name="check_update_no_release">Još nema objavljenog izdanja.</string>
@@ -130,8 +130,8 @@
     <!-- [T-android-a11y-force-stop-recovery] Accessibility grant repair. Shown
          when a force-stop has stripped the service out of Settings.Secure. -->
     <string name="a11y_repair_dialog_title">Pristupačnost isključena</string>
-    <string name="a11y_repair_dialog_message_shizuku">Minis je izgubio dopuštenje za pristupačnost — to se događa nakon prisilnog zaustavljanja aplikacije. Shizuku je dostupan pa se dopuštenje može odmah vratiti bez otvaranja postavki.</string>
-    <string name="a11y_repair_dialog_message_manual">Minis je izgubio dopuštenje za pristupačnost — to se događa nakon prisilnog zaustavljanja aplikacije. Ponovno omogućite Minis u Postavke → Pristupačnost za nastavak.</string>
+    <string name="a11y_repair_dialog_message_shizuku">Minis Retry je izgubio dopuštenje za pristupačnost — to se događa nakon prisilnog zaustavljanja aplikacije. Shizuku je dostupan pa se dopuštenje može odmah vratiti bez otvaranja postavki.</string>
+    <string name="a11y_repair_dialog_message_manual">Minis Retry je izgubio dopuštenje za pristupačnost — to se događa nakon prisilnog zaustavljanja aplikacije. Ponovno omogućite Minis Retry u Postavke → Pristupačnost za nastavak.</string>
     <string name="a11y_repair_action_repair">Popravi sada</string>
     <string name="a11y_repair_action_open_settings">Otvori postavke</string>
     <string name="a11y_repair_cancel">Ne sada</string>
@@ -143,7 +143,7 @@
     <string name="a11y_repair_failed">Popravak nije uspio — pokušajte ga omogućiti u Postavkama</string>
     <string name="a11y_repair_footer_shizuku">Android uklanja dopuštenje za pristupačnost svaki put kad se aplikacija prisilno zaustavi i ne vraća ga automatski. Shizuku ga može izravno vratiti.</string>
     <string name="a11y_repair_footer_manual">Android uklanja dopuštenje za pristupačnost svaki put kad se aplikacija prisilno zaustavi i ne vraća ga automatski. Instalirajte i autorizirajte Shizuku da ubuduće ovo popravite jednim dodirom.</string>
-    <string name="bg_service_notification_title">Minis Agent aktivan</string>
+    <string name="bg_service_notification_title">Minis Retry Agent aktivan</string>
     <string name="bg_service_notification_text">%1$s | %2$s | %3$s</string>
     <!-- Shown on the ongoing notification / Live Update chip once the agent
          task has finished but the service is still alive because the user is
@@ -338,7 +338,7 @@
     <string name="settings_section_logs">Zapisi</string>
     <string name="settings_logs_subtitle">Pregledajte i izvezite zapise aplikacije</string>
     <string name="settings_section_about">O aplikaciji</string>
-    <string name="settings_about_minis">O aplikaciji Minis</string>
+    <string name="settings_about_minis">O aplikaciji Minis Retry</string>
     <string name="settings_about_subtitle">Verzija i informacije o projektu</string>
     <string name="settings_privacy_policy">Pravila privatnosti</string>
     <string name="settings_feedback">Povratne informacije</string>
@@ -1795,14 +1795,14 @@
     <string name="system_permissions_title">Dopuštenja sustava</string>
     <string name="system_permissions_subtitle">Dopuštenja na razini sustava odobrena u Postavkama</string>
     <string name="system_permissions_section_a11y">Pristupačnost</string>
-    <string name="system_permissions_a11y_row">Minis usluga pristupačnosti</string>
+    <string name="system_permissions_a11y_row">Minis Retry usluga pristupačnosti</string>
     <string name="system_permissions_a11y_enabled">Omogućeno — android-a11y-cli je spreman</string>
     <string name="system_permissions_a11y_disabled">Onemogućeno — dodirnite za uključivanje u Postavkama sustava</string>
     <string name="system_permissions_a11y_footer">Potrebno alatu android-a11y-cli za čitanje stabla sučelja, slanje gesta i praćenje događaja. Bez toga Agenti ne mogu upravljati drugim aplikacijama. Na sljedećem zaslonu uključite prekidač ispod Minisa.</string>
     <string name="system_permissions_a11y_oem_header">Uslugu stalno nešto zaustavlja?</string>
     <string name="system_permissions_a11y_oem_footer">%1$s može prikazati \"ova usluga nije uspjela\" i zaustaviti uslugu pristupačnosti u pozadini. Dodajte aplikaciju na popis dopuštenog automatskog pokretanja i uklonite ograničenje baterije kako bi ostala povezana.</string>
     <string name="system_permissions_a11y_oem_autostart">Dodaj na popis automatskog pokretanja</string>
-    <string name="system_permissions_a11y_oem_autostart_sub">Otvorite upravitelj automatskog pokretanja i uključite Minis</string>
+    <string name="system_permissions_a11y_oem_autostart_sub">Otvorite upravitelj automatskog pokretanja i uključite Minis Retry</string>
     <string name="system_permissions_a11y_oem_battery">Ukloni ograničenje pozadinskog rada / baterije</string>
     <string name="system_permissions_a11y_oem_battery_sub">Postavite potrošnju baterije na \"Bez ograničenja\"</string>
     <string name="system_permissions_a11y_restricted_header">Prekidač je zasivljen? (\"Ograničena postavka\")</string>
@@ -1812,7 +1812,7 @@
     <string name="system_permissions_a11y_restricted_shizuku_sub">Jedan dodir — briše oznaku bez izlaska iz Minisa</string>
     <string name="system_permissions_a11y_restricted_working">Dopuštam…</string>
     <string name="system_permissions_a11y_restricted_failed">Nije uspjelo — upotrijebite ručne korake u nastavku</string>
-    <string name="a11y_service_label">Minis pristupačnost</string>
+    <string name="a11y_service_label">Minis Retry pristupačnost</string>
     <string name="a11y_service_description">Omogućuje Minisu čitanje strukture sučelja na zaslonu, izvođenje dodira i gesta te primanje sustavskih događaja u ime Agenata koji pozivaju android-a11y-cli.</string>
     <string name="a11y_service_summary">Pozadinski sustav za automatizaciju sučelja u Minisu</string>
     <string name="back">Natrag</string>
@@ -1831,7 +1831,7 @@
     <string name="sessionlist_welcome_step_done">Gotovo</string>
 
     <!-- T-pwa-1: WebApp shortcut foundation (renamed from PWA) -->
-    <string name="webapp_activity_label">Minis WebApp</string>
+    <string name="webapp_activity_label">Minis Retry WebApp</string>
     <string name="webapp_source_missing">Izvorna datoteka više ne postoji.</string>
     <string name="webapp_external_nav_blocked">Vanjska navigacija blokirana.</string>
     <string name="webapp_pin_unsupported">Ovaj pokretač ne podržava prečace na početnom zaslonu.</string>
@@ -2252,14 +2252,14 @@
     <string name="restore_eta_seconds">preostalo oko %1$d s</string>
     <string name="restore_eta_minutes">preostalo oko %1$d min %2$d s</string>
     <string name="overlay_thinking">Razmišljam…</string>
-    <string name="a11y_repair_footer_direct">Android uklanja odobrenje za pristupačnost kad god se aplikacija prisilno zaustavi i ne vraća ga automatski. Minis ga može vratiti pomoću dopuštenja koje ste dali.</string>
+    <string name="a11y_repair_footer_direct">Android uklanja odobrenje za pristupačnost kad god se aplikacija prisilno zaustavi i ne vraća ga automatski. Minis Retry ga može vratiti pomoću dopuštenja koje ste dali.</string>
     <string name="a11y_stuck_dialog_title">Pristupačnost nije pokrenuta</string>
-    <string name="a11y_stuck_dialog_message">Android navodi Minis kao uključen, ali ne pokreće uslugu. Shizuku je sada može ponovno pokrenuti. Ostale usluge pristupačnosti ne mijenjaju se.</string>
+    <string name="a11y_stuck_dialog_message">Android navodi Minis Retry kao uključen, ali ne pokreće uslugu. Shizuku je sada može ponovno pokrenuti. Ostale usluge pristupačnosti ne mijenjaju se.</string>
     <string name="a11y_restart_row">Ponovno pokreni uslugu pristupačnosti</string>
-    <string name="a11y_restart_row_sub">Android navodi Minis kao uključen, ali ga ne pokreće</string>
-    <string name="a11y_restart_failed">Ponovno pokretanje nije uspjelo — isključite i uključite Minis u postavkama</string>
+    <string name="a11y_restart_row_sub">Android navodi Minis Retry kao uključen, ali ga ne pokreće</string>
+    <string name="a11y_restart_failed">Ponovno pokretanje nije uspjelo — isključite i uključite Minis Retry u postavkama</string>
     <string name="a11y_restart_footer">Shizuku uklanja unos Minisa i ponovno ga dodaje kako bi Android ponovno pokrenuo uslugu. Ostale usluge pristupačnosti ne mijenjaju se.</string>
-    <string name="a11y_restart_footer_direct">Minis uklanja svoj unos i ponovno ga dodaje kako bi Android ponovno pokrenuo uslugu, pomoću dopuštenja koje ste dali. Ostale usluge pristupačnosti ne mijenjaju se.</string>
+    <string name="a11y_restart_footer_direct">Minis Retry uklanja svoj unos i ponovno ga dodaje kako bi Android ponovno pokrenuo uslugu, pomoću dopuštenja koje ste dali. Ostale usluge pristupačnosti ne mijenjaju se.</string>
     <string name="a11y_keep_online_title">Održavaj pristupačnost aktivnom</string>
     <string name="a11y_keep_online_state_on">Uključeno</string>
     <string name="a11y_keep_online_state_off">Isključeno</string>
@@ -2269,12 +2269,12 @@
     <string name="a11y_keep_online_dialog_title">Održavati pristupačnost aktivnom?</string>
     <string name="a11y_keep_online_benefits">Prednosti</string>
     <string name="a11y_keep_online_benefit_shizuku">Ne treba Shizuku da ostane aktivan: nakon jednog odobrenja može vratiti pristupačnost čak i ako se Shizuku ponovno pokrene ili zaustavi.</string>
-    <string name="a11y_keep_online_benefit_no_tap">Nema dodirivanja „Popravi“ svaki put: ako sustav ukloni ili zaustavi pristupačnost, Minis pokušava ponovno u pozadini, do 2 puta.</string>
+    <string name="a11y_keep_online_benefit_no_tap">Nema dodirivanja „Popravi“ svaki put: ako sustav ukloni ili zaustavi pristupačnost, Minis Retry pokušava ponovno u pozadini, do 2 puta.</string>
     <string name="a11y_keep_online_benefit_interruptions">Manje prekida: zakazani zadaci i pokretanja Agenta rjeđe ne uspijevaju zbog pada pristupačnosti.</string>
-    <string name="a11y_keep_online_benefit_only_minis">Mijenja samo Minis: TalkBack i ostale usluge pristupačnosti ostaju netaknute.</string>
+    <string name="a11y_keep_online_benefit_only_minis">Mijenja samo Minis Retry: TalkBack i ostale usluge pristupačnosti ostaju netaknute.</string>
     <string name="a11y_keep_online_benefit_turn_off">Isključite kad god želite: isključivanjem prekidača dopuštenje se opoziva.</string>
     <string name="a11y_keep_online_notes">Dobro je znati</string>
-    <string name="a11y_keep_online_note_permission">Ovo daje dopuštenje „izmjena sigurnih postavki“, dopuštenje na razini sustava. Minis ga koristi samo za vraćanje vlastitog unosa pristupačnosti.</string>
+    <string name="a11y_keep_online_note_permission">Ovo daje dopuštenje „izmjena sigurnih postavki“, dopuštenje na razini sustava. Minis Retry ga koristi samo za vraćanje vlastitog unosa pristupačnosti.</string>
     <string name="a11y_keep_online_note_your_choice">Kad ga sami isključite, neće se automatski ponovno uključiti. Ako se aplikacija prisilno zaustavi, nakon ponovnog pokretanja vraća se najviše jednom, a vi dobivate obavijest.</string>
     <string name="a11y_keep_online_note_notified">Obavijest dobivate svaki put kad se automatski vrati.</string>
     <string name="a11y_keep_online_allow">Dopusti i uključi</string>
@@ -2282,7 +2282,7 @@
     <string name="a11y_keep_online_unavailable_no_shizuku">Treba Shizuku, koji nije pokrenut ili autoriziran.</string>
     <string name="a11y_keep_online_unavailable_first_use">Dostupno nakon što se usluga pristupačnosti jednom uključi.</string>
     <string name="a11y_keep_online_refused">Android je odbio dopuštenje. Na Xiaomi telefonima uključite „USB debugging (Security settings)“ u opcijama za razvojne programere pa pokušajte ponovno. Ručno popravljanje i dalje radi.</string>
-    <string name="a11y_keep_online_revoke_pending">Opoziv na čekanju: dopuštenje ostaje dok se Shizuku sljedeći put ne poveže i opozove ga, ili dok se Minis ne deinstalira. Minis ga je prestao koristiti.</string>
+    <string name="a11y_keep_online_revoke_pending">Opoziv na čekanju: dopuštenje ostaje dok se Shizuku sljedeći put ne poveže i opozove ga, ili dok se Minis Retry ne deinstalira. Minis Retry ga je prestao koristiti.</string>
     <string name="a11y_keep_online_channel">Oporavak pristupačnosti</string>
     <string name="a11y_keep_online_restored">Pristupačnost Minisa automatski je vraćena.</string>
     <string name="a11y_keep_online_failed">Vraćanje pristupačnosti nije uspjelo</string>
@@ -2539,10 +2539,10 @@
     <string name="model_picker_search_capped">Prikazano je %1$d najboljih podudaranja od %2$d. Upišite više da suzite pretragu.</string>
     <string name="voice_panel_paste">Zalijepi</string>
     <string name="voice_panel_clear_all">Očisti sve</string>
-    <string name="system_permissions_a11y_restricted_manual_steps">Prvo pokušajte uključiti Minis u Pristupačnosti. Ako ga Android blokira, potražite „Allow restricted settings“ u tom upitu. Inače ga potražite na stranici s informacijama o aplikaciji: može biti u izborniku ⋮ ili niže na stranici.</string>
+    <string name="system_permissions_a11y_restricted_manual_steps">Prvo pokušajte uključiti Minis Retry u Pristupačnosti. Ako ga Android blokira, potražite „Allow restricted settings“ u tom upitu. Inače ga potražite na stranici s informacijama o aplikaciji: može biti u izborniku ⋮ ili niže na stranici.</string>
     <string name="system_permissions_a11y_restricted_manual_open">Otvara stranicu s informacijama o ovoj aplikaciji</string>
-    <string name="system_permissions_a11y_restricted_possible">Ako je prekidač Minis zasivljen, Android ga možda blokira jer je ova kopija instalirana iz preuzete APK datoteke. Ako se može uključiti, ovo možete zanemariti.</string>
-    <string name="system_permissions_a11y_restricted_already">Već dopušteno? Uključite Minis u Postavke → Pristupačnost. Ova obavijest nestaje kad se usluga uključi.</string>
+    <string name="system_permissions_a11y_restricted_possible">Ako je prekidač Minis Retry zasivljen, Android ga možda blokira jer je ova kopija instalirana iz preuzete APK datoteke. Ako se može uključiti, ovo možete zanemariti.</string>
+    <string name="system_permissions_a11y_restricted_already">Već dopušteno? Uključite Minis Retry u Postavke → Pristupačnost. Ova obavijest nestaje kad se usluga uključi.</string>
     <string name="sessionlist_welcome_restore_backup">Imate sigurnosnu kopiju? Vratite iz nje</string>
     <string name="image_input_rejected_hint">Zahtjev je sadržavao slika: %1$d, a ovaj model možda ne prihvaća unos slika — pokušajte s modelom koji podržava vid ili isključite „Unos slika“ u detaljima modela.</string>
     <string name="scheduled_task_field_trigger">Okidač</string>

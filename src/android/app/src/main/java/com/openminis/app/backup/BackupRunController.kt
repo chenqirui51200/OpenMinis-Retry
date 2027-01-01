@@ -54,6 +54,7 @@ object BackupRunController {
         val maxFileBytes: Long?,
         /** Non-null only when the user chose to encrypt. */
         val passphrase: String?,
+        val extras: Set<RetryExtra> = emptySet(),
     ) {
         val encrypted: Boolean get() = !passphrase.isNullOrEmpty()
     }
@@ -183,7 +184,7 @@ object BackupRunController {
             backupId = "",
             startedAt = System.currentTimeMillis(),
             status = BackupHistory.Status.RUNNING,
-            categories = cats.map { it.key }.sorted(),
+            categories = (cats.map { it.key } + request.extras.map { it.key }).sorted(),
             encrypted = request.encrypted,
         )
         writeHistory(history, record)
@@ -216,6 +217,7 @@ object BackupRunController {
                     BackupExporter(app, AppDatabase.getInstance(app)).export(
                         BackupExporter.Options(
                             categories = cats,
+                            extras = request.extras,
                             maxFileBytes = request.maxFileBytes,
                             // Unconditional (T-backup-credentials-without-
                             // encryption): a backup exists to reconstitute a

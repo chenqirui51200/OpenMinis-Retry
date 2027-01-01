@@ -40,15 +40,14 @@ class RetryBadgeTest {
 
     @Test
     fun `a retry records itself and shows thinking, not a red bar`() {
-        val retry = vm.substringAfter("if (isTransient && retryAttempt < AUTO_RETRY_DELAYS_SEC.size) {")
-            .substringBefore("continue  // retry on same provider")
+        val retry = vm.substringAfter("private suspend fun waitForModelRetry(").substringBefore("private fun unwrapFlowException")
         assertFalse("no transient red bar", retry.contains("setTransientInlineError("))
         assertFalse(vm.contains("private fun setTransientInlineError("))
         assertTrue(retry.contains("_retryLog.value = RetryLog.append("))
-        assertTrue(retry.contains("model = currentProvider.model.displayName,"))
-        assertTrue(retry.contains("delaySec = delaySec,"))
-        assertTrue("keeps the typing row up", retry.contains("isAwaitingModelResponse = true,"))
-        assertTrue("the badge's state is the existing counter", retry.contains("_autoRetryAttempt.value = retryAttempt"))
+        assertTrue(retry.contains("model = model,") && vm.contains("waitForModelRetry(step, actual, currentProvider.model.displayName,"))
+        assertTrue(retry.contains("delaySec = step.delaySec,"))
+        assertTrue("keeps the typing row up", retry.contains("isAwaitingModelResponse = true)"))
+        assertTrue("the badge's state is the existing counter", retry.contains("_autoRetryAttempt.value = step.attempt"))
     }
 
     @Test
@@ -102,8 +101,8 @@ class RetryBadgeTest {
     fun `the badge max follows the running ladder - the 429 retry is 1 of 1`() {
         assertFalse("not a fixed getter any more", vm.contains("val autoRetryMax: Int get() = AUTO_RETRY_DELAYS_SEC.size"))
         assertTrue(vm.contains("val autoRetryMax: StateFlow<Int> = _autoRetryMax.asStateFlow()"))
-        val ladder = vm.substringAfter("_autoRetryAttempt.value = retryAttempt").substringBefore("_retryLog.value = RetryLog.append(")
-        assertTrue("the transient ladder sets its own size", ladder.contains("_autoRetryMax.value = AUTO_RETRY_DELAYS_SEC.size"))
+        val ladder = vm.substringAfter("private suspend fun waitForModelRetry(").substringBefore("_retryLog.value = RetryLog.append(")
+        assertTrue("the transient ladder sets its own size", ladder.contains("_autoRetryMax.value = step.max") && vm.contains("RetryStep(retryAttempt, AUTO_RETRY_DELAYS_SEC.size, delaySec)"))
         val limited = vm.substringAfter("_autoRetryAttempt.value = 1").substringBefore("_retryLog.value = RetryLog.append(")
         assertTrue("the 429 retry is one attempt", limited.contains("_autoRetryMax.value = 1"))
         val screen = ProductionSources.read("ui/chat/ChatScreen.kt")

@@ -32,7 +32,7 @@ import java.security.MessageDigest
 object PendingUpdateStore {
 
     private const val TAG = "PendingUpdateStore"
-    private const val PREFS = "pending_update"
+    private const val PREFS = "pending_update_retry_stable_v1"
     private const val KEY = "pending"
     private const val MAX_AGE_MS = 24L * 60L * 60L * 1000L
 

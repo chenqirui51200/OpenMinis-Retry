@@ -104,6 +104,7 @@ object Routes {
     const val PROVIDER_DETAIL = "provider/{instanceId}"
     /** [T-android-provider-voice] Read-only shadow Voice Service detail. */
     const val SHADOW_VOICE_DETAIL = "voice_service/{instanceId}"
+    const val REQUEST_RETRY = "request_retry"
     const val MODEL_GROUPS = "model_groups"
     const val MODEL_GROUP_DETAIL = "model_group/{groupId}"
     const val ADD_MODELS_TO_GROUP = "add_models_to_group/{groupId}"
@@ -1006,6 +1007,10 @@ fun AppNavigation(
                     navController.safeNavigate(Routes.shadowVoiceDetail(id))
                 },
             )
+        }
+
+        composable(Routes.REQUEST_RETRY) {
+            com.openminis.app.ui.settings.RequestRetryScreen(providerRepository, onBack = { navController.safePopBackStack() })
         }
 
         composable(Routes.MODEL_GROUPS) {

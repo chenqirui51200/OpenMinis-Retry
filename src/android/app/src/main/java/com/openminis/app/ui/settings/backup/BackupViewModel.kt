@@ -5,6 +5,7 @@ import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.openminis.app.backup.BackupCategory
+import com.openminis.app.backup.RetryExtra
 import com.openminis.app.backup.BackupExporter
 import com.openminis.app.backup.BackupHistory
 import com.openminis.app.backup.BackupImporter
@@ -46,6 +47,15 @@ class BackupViewModel(app: Application) : AndroidViewModel(app) {
     /** Backupable categories selected for the NEXT export (all on by default,
      *  matching iOS `Set(BackupCategory.backupable)`). Persisted across launches. */
     private val prefs = app.getSharedPreferences("backup_ui", android.content.Context.MODE_PRIVATE)
+
+    private val _exportExtras = MutableStateFlow(emptySet<RetryExtra>())
+    private val _restoreExtras = MutableStateFlow(emptySet<RetryExtra>())
+    val exportExtras = _exportExtras.asStateFlow()
+    val restoreExtras = _restoreExtras.asStateFlow()
+    fun toggleExtra(item: RetryExtra, on: Boolean, restoring: Boolean) {
+        val state = if (restoring) _restoreExtras else _exportExtras
+        state.value = if (on) state.value + item else state.value - item
+    }
 
     private val _selected = MutableStateFlow(loadSelectedCategories())
     val selected: StateFlow<Set<BackupCategory>> = _selected.asStateFlow()
@@ -196,7 +206,8 @@ class BackupViewModel(app: Application) : AndroidViewModel(app) {
     fun startExport(passphrase: String?) {
         if (isRunning.value) return
         val cats = _selected.value
-        if (cats.isEmpty()) { _errorText.value = "Choose at least one thing to include."; return }
+        val extras = _exportExtras.value
+        if (cats.isEmpty() && extras.isEmpty()) { _errorText.value = "Choose at least one thing to include."; return }
         val encrypting = _encrypt.value
         if (encrypting && passphrase.isNullOrEmpty()) {
             _errorText.value = "Set a passphrase to encrypt this backup."
@@ -208,10 +219,12 @@ class BackupViewModel(app: Application) : AndroidViewModel(app) {
             getApplication(),
             BackupRunController.Request(
                 categories = cats,
+                extras = extras,
                 maxFileBytes = maxFileBytesOption(),
                 passphrase = passphrase?.takeIf { encrypting },
             ),
         )
+        _exportExtras.value = emptySet()
     }
 
     /**
@@ -450,6 +463,7 @@ class BackupViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     private fun setPending(pending: PendingRestore) {
+        _restoreExtras.value = emptySet()
         _pending.value = pending
         _restoreSelected.value = pending.availableCategories // default-select all present
     }
@@ -851,7 +865,8 @@ class BackupViewModel(app: Application) : AndroidViewModel(app) {
         val pending = _pending.value ?: return
         if (isRunning.value) return
         val cats = _restoreSelected.value
-        if (cats.isEmpty()) { _errorText.value = "Choose at least one thing to restore."; return }
+        val extras = _restoreExtras.value.intersect(RetryExtra.available(pending.manifest))
+        if (cats.isEmpty() && extras.isEmpty()) { _errorText.value = "Choose at least one thing to restore."; return }
         if (pending.manifest.encryption != null && passphrase.isNullOrEmpty()) {
             _errorText.value = "This backup is encrypted. Enter its passphrase to restore."
             return
@@ -865,7 +880,7 @@ class BackupViewModel(app: Application) : AndroidViewModel(app) {
                 val report = withContext(Dispatchers.IO) {
                     BackupImporter(getApplication(), db).import(
                         pending.extractedRoot,
-                        BackupImporter.Options(categories = cats, passphrase = passphrase),
+                        BackupImporter.Options(categories = cats, passphrase = passphrase, extras = extras),
                         onProgress = { line -> _statusText.value = line },
                         onCount = { p ->
                             _restoreProgress.value = p

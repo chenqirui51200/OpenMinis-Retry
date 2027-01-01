@@ -676,6 +676,7 @@ fun ChatScreen(
     val selectedGroupName by viewModel.selectedGroupName.collectAsState()
     val providerName by viewModel.providerName.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
+    WindowNotice(viewModel, snackbarHostState)
 
     // [T-android-voice-panel] Shared 3-stage RECORD_AUDIO permission flow
     // (system dialog → post-DENY poll → in-app settings gate). Extracted from
@@ -5547,11 +5548,13 @@ fun ChatScreen(
                                 val retryAttempt by viewModel.autoRetryAttempt.collectAsState()
                                 // [PAR-261111-04] "/max" of the ladder that is running.
                                 val retryMax by viewModel.autoRetryMax.collectAsState()
+                                val retrySeconds by viewModel.autoRetryCountdown.collectAsState()
                                 // [FIX-261104-12] (#521) Only this chat's wait.
                                 val firstTokenWait by viewModel.firstTokenWait.collectAsState()
                                 TypingIndicator(
                                     retryAttempt = retryAttempt,
                                     retryMax = retryMax,
+                                    retrySeconds = retrySeconds,
                                     onRetryBadgeClick = { retrySheetSnapshot = viewModel.retryLog.value },
                                     firstTokenWaitSeconds = firstTokenWait
                                         ?.takeIf { it.first == viewModel.currentSessionId }?.second ?: 0,
@@ -5589,6 +5592,7 @@ fun ChatScreen(
                             }
                             is FlatChatItem.AssistantError -> InlineErrorBanner(
                                 error = item.error,
+                                onChooseModel = { showModelPicker = true },
                                 onRetry = {
                                     coroutineScope.launch { tracedScrollToItem("INLINE-RETRY-LAST", 0, 0) }
                                     safeMutate { viewModel.retryLast() }

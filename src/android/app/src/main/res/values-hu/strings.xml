@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Magyar (hu). Generated from the English base; keep keys in base order. -->
 <resources>
-    <string name="app_name">Minis</string>
+    <string name="app_name">Minis Retry</string>
     <string name="new_chat">Új csevegés</string>
     <string name="settings">Beállítások</string>
     <string name="providers">Szolgáltatók</string>
@@ -54,7 +54,7 @@
     <string name="check_update_later">Később</string>
     <string name="check_update_open_release">Kiadási oldal megnyitása</string>
     <string name="check_update_verify_failed">A letöltés nem ment át az ellenőrzésen. Próbáld újra.</string>
-    <string name="check_update_package_invalid">A letöltött csomag nem a Minis újabb verziója, ezért nem lett telepítve.</string>
+    <string name="check_update_package_invalid">A letöltött csomag nem a Minis Retry újabb verziója, ezért nem lett telepítve.</string>
     <string name="check_update_checking">Keresés…</string>
     <string name="check_update_up_to_date">A legújabb verziót használod.</string>
     <string name="check_update_no_release">Még nincs közzétett kiadás.</string>
@@ -119,8 +119,8 @@
     <string name="overlay_completion_cancelled">Megszakítva</string>
     <string name="overlay_completion_timeout">Időtúllépés</string>
     <string name="a11y_repair_dialog_title">A kisegítő lehetőség ki van kapcsolva</string>
-    <string name="a11y_repair_dialog_message_shizuku">A Minis elvesztette a kisegítő lehetőségek engedélyét – ez az app kényszerített leállítása után fordul elő. A Shizuku elérhető, így most azonnal visszaállítható a Beállítások megnyitása nélkül.</string>
-    <string name="a11y_repair_dialog_message_manual">A Minis elvesztette a kisegítő lehetőségek engedélyét – ez az app kényszerített leállítása után fordul elő. A folytatáshoz kapcsold be újra a Minist a Beállítások → Kisegítő lehetőségek alatt.</string>
+    <string name="a11y_repair_dialog_message_shizuku">A Minis Retry elvesztette a kisegítő lehetőségek engedélyét – ez az app kényszerített leállítása után fordul elő. A Shizuku elérhető, így most azonnal visszaállítható a Beállítások megnyitása nélkül.</string>
+    <string name="a11y_repair_dialog_message_manual">A Minis Retry elvesztette a kisegítő lehetőségek engedélyét – ez az app kényszerített leállítása után fordul elő. A folytatáshoz kapcsold be újra a Minist a Beállítások → Kisegítő lehetőségek alatt.</string>
     <string name="a11y_repair_action_repair">Javítás most</string>
     <string name="a11y_repair_action_open_settings">Beállítások megnyitása</string>
     <string name="a11y_repair_cancel">Most nem</string>
@@ -132,7 +132,7 @@
     <string name="a11y_repair_failed">A javítás sikertelen – próbáld bekapcsolni a Beállításokban</string>
     <string name="a11y_repair_footer_shizuku">Az Android visszavonja a kisegítő lehetőségek engedélyét, valahányszor egy appot kényszerítetten leállítanak, és nem állítja vissza automatikusan. A Shizuku közvetlenül vissza tudja írni.</string>
     <string name="a11y_repair_footer_manual">Az Android visszavonja a kisegítő lehetőségek engedélyét, valahányszor egy appot kényszerítetten leállítanak, és nem állítja vissza automatikusan. Telepítsd és engedélyezd a Shizukut, hogy ezt a jövőben egy koppintással javíthasd.</string>
-    <string name="bg_service_notification_title">A Minis ügynök aktív</string>
+    <string name="bg_service_notification_title">A Minis Retry ügynök aktív</string>
     <string name="bg_service_notification_text">%1$s | %2$s | %3$s</string>
     <string name="bg_service_notification_text_running">%1$s | %2$s</string>
     <string name="bg_service_notification_title_completed">A feladat befejeződött</string>
@@ -312,7 +312,7 @@
     <string name="settings_section_logs">Naplók</string>
     <string name="settings_logs_subtitle">Appnaplók megtekintése és exportálása</string>
     <string name="settings_section_about">Névjegy</string>
-    <string name="settings_about_minis">A Minis névjegye</string>
+    <string name="settings_about_minis">A Minis Retry névjegye</string>
     <string name="settings_about_subtitle">Verzió és projektinformációk</string>
     <string name="settings_privacy_policy">Adatvédelmi irányelvek</string>
     <string name="settings_feedback">Visszajelzés</string>
@@ -1763,10 +1763,10 @@
     <string name="system_permissions_title">Rendszerengedélyek</string>
     <string name="system_permissions_subtitle">A rendszerbeállításokban megadott, operációsrendszer-szintű engedélyek</string>
     <string name="system_permissions_section_a11y">Kisegítő lehetőségek</string>
-    <string name="system_permissions_a11y_row">Minis kisegítő szolgáltatás</string>
+    <string name="system_permissions_a11y_row">Minis Retry kisegítő szolgáltatás</string>
     <string name="system_permissions_a11y_enabled">Bekapcsolva – az android-a11y-cli használatra kész</string>
     <string name="system_permissions_a11y_disabled">Kikapcsolva – koppints a rendszerbeállításokban való bekapcsoláshoz</string>
-    <string name="system_permissions_a11y_footer">Az android-a11y-cli igényli a UI-fa olvasásához, a kézmozdulatok beviteléhez és az események figyeléséhez. Enélkül az ügynökök nem tudnak más appokat vezérelni. A következő képernyőn kapcsold be a Minis alatti kapcsolót.</string>
+    <string name="system_permissions_a11y_footer">Az android-a11y-cli igényli a UI-fa olvasásához, a kézmozdulatok beviteléhez és az események figyeléséhez. Enélkül az ügynökök nem tudnak más appokat vezérelni. A következő képernyőn kapcsold be a Minis Retry alatti kapcsolót.</string>
     <string name="system_permissions_a11y_oem_header">A szolgáltatás folyton leáll?</string>
     <string name="system_permissions_a11y_oem_footer">A(z) %1$s „ez a szolgáltatás meghibásodott” üzenetet mutathat, és a háttérben leállíthatja a kisegítő szolgáltatást. Vedd fel az automatikus indítás engedélyezőlistájára, és szüntesd meg az akkumulátor-korlátozást, hogy kapcsolatban maradjon.</string>
     <string name="system_permissions_a11y_oem_autostart">Hozzáadás az automatikus indítás engedélyezőlistájához</string>
@@ -1774,15 +1774,15 @@
     <string name="system_permissions_a11y_oem_battery">Háttér-/akkumulátor-korlátozás megszüntetése</string>
     <string name="system_permissions_a11y_oem_battery_sub">Állítsd az akkumulátorhasználatot „Nincs korlátozás” értékre</string>
     <string name="system_permissions_a11y_restricted_header">Szürke a kapcsoló? („Korlátozott beállítás”)</string>
-    <string name="system_permissions_a11y_restricted_footer">Az Android letiltja a kisegítő lehetőségek kapcsolóját a letöltött APK-fájlból telepített appoknál. Ez az operációs rendszer biztonsági szabálya, nem a Minis hibája – a telepítéseddel nincs gond. A korlátozott beállítások engedélyezése csak újra elérhetővé teszi a kapcsolót; önmagában semmit nem enged, és továbbra is te döntöd el, bekapcsolod-e a szolgáltatást.</string>
+    <string name="system_permissions_a11y_restricted_footer">Az Android letiltja a kisegítő lehetőségek kapcsolóját a letöltött APK-fájlból telepített appoknál. Ez az operációs rendszer biztonsági szabálya, nem a Minis Retry hibája – a telepítéseddel nincs gond. A korlátozott beállítások engedélyezése csak újra elérhetővé teszi a kapcsolót; önmagában semmit nem enged, és továbbra is te döntöd el, bekapcsolod-e a szolgáltatást.</string>
     <string name="system_permissions_a11y_restricted_manual">Korlátozott beállítások engedélyezése</string>
     <string name="system_permissions_a11y_restricted_shizuku">Korlátozott beállítások engedélyezése Shizukuval</string>
-    <string name="system_permissions_a11y_restricted_shizuku_sub">Egy koppintás – a Minis elhagyása nélkül törli a jelzőt</string>
+    <string name="system_permissions_a11y_restricted_shizuku_sub">Egy koppintás – a Minis Retry elhagyása nélkül törli a jelzőt</string>
     <string name="system_permissions_a11y_restricted_working">Engedélyezés…</string>
     <string name="system_permissions_a11y_restricted_failed">Sikertelen – használd az alábbi kézi lépéseket</string>
-    <string name="a11y_service_label">Minis kisegítő lehetőség</string>
-    <string name="a11y_service_description">Lehetővé teszi, hogy a Minis olvassa a képernyő UI-szerkezetét, koppintásokat és kézmozdulatokat hajtson végre, és rendszereseményeket fogadjon az android-a11y-cli-t meghívó ügynökök nevében.</string>
-    <string name="a11y_service_summary">A Minis UI-szintű automatizálási háttérszolgáltatása</string>
+    <string name="a11y_service_label">Minis Retry kisegítő lehetőség</string>
+    <string name="a11y_service_description">Lehetővé teszi, hogy a Minis Retry olvassa a képernyő UI-szerkezetét, koppintásokat és kézmozdulatokat hajtson végre, és rendszereseményeket fogadjon az android-a11y-cli-t meghívó ügynökök nevében.</string>
+    <string name="a11y_service_summary">A Minis Retry UI-szintű automatizálási háttérszolgáltatása</string>
     <string name="back">Vissza</string>
     <string name="sessionlist_welcome_title">Üdv a Minisben</string>
     <string name="sessionlist_welcome_subtitle">Az első, eszközön futó ügynököd majdnem kész.</string>
@@ -1796,7 +1796,7 @@
     <string name="sessionlist_welcome_step3_locked">Előbb végezd el a 2. lépést</string>
     <string name="sessionlist_welcome_restore_backup">Van biztonsági mentésed? Állítsd vissza belőle</string>
     <string name="sessionlist_welcome_step_done">Kész</string>
-    <string name="webapp_activity_label">Minis WebApp</string>
+    <string name="webapp_activity_label">Minis Retry WebApp</string>
     <string name="webapp_source_missing">A forrásfájl már nem létezik.</string>
     <string name="webapp_external_nav_blocked">Külső navigáció letiltva.</string>
     <string name="webapp_pin_unsupported">Ez az indító nem támogatja a parancsikonok rögzítését.</string>
@@ -2484,14 +2484,14 @@
     <string name="mcp_dcr_no_pkce">Ez az engedélyezési szerver nem támogatja a kötelező PKCE-t (S256).</string>
     <string name="mcp_dcr_bad_registration_endpoint">A regisztrációs végpont érvénytelen.</string>
     <string name="mcp_dcr_registration_unreadable">A regisztrációs válasz nem olvasható.</string>
-    <string name="a11y_repair_footer_direct">Az Android minden alkalommal eltávolítja a kisegítő lehetőségek jogosultságát, amikor egy alkalmazást kényszerítetten leállítanak, és nem állítja vissza automatikusan. A Minis az általad engedélyezett jogosultsággal vissza tudja állítani.</string>
+    <string name="a11y_repair_footer_direct">Az Android minden alkalommal eltávolítja a kisegítő lehetőségek jogosultságát, amikor egy alkalmazást kényszerítetten leállítanak, és nem állítja vissza automatikusan. A Minis Retry az általad engedélyezett jogosultsággal vissza tudja állítani.</string>
     <string name="a11y_stuck_dialog_title">A kisegítő szolgáltatás nem fut</string>
     <string name="a11y_stuck_dialog_message">Az Android engedélyezettként tartja nyilván a Minist, de a szolgáltatás nem fut. A Shizuku most újraindíthatja. A többi kisegítő szolgáltatás nem változik.</string>
     <string name="a11y_restart_row">Kisegítő szolgáltatás újraindítása</string>
     <string name="a11y_restart_row_sub">Az Android engedélyezettként tartja nyilván a Minist, de nem futtatja</string>
     <string name="a11y_restart_failed">Az újraindítás nem sikerült – kapcsold ki, majd be a Minist a Beállításokban</string>
-    <string name="a11y_restart_footer">A Shizuku eltávolítja a Minis bejegyzését, majd újra hozzáadja, hogy az Android újra elindítsa a szolgáltatást. A többi kisegítő szolgáltatás nem változik.</string>
-    <string name="a11y_restart_footer_direct">A Minis eltávolítja a saját bejegyzését, majd újra hozzáadja, hogy az Android újra elindítsa a szolgáltatást, az általad engedélyezett jogosultság használatával. A többi kisegítő szolgáltatás nem változik.</string>
+    <string name="a11y_restart_footer">A Shizuku eltávolítja a Minis Retry bejegyzését, majd újra hozzáadja, hogy az Android újra elindítsa a szolgáltatást. A többi kisegítő szolgáltatás nem változik.</string>
+    <string name="a11y_restart_footer_direct">A Minis Retry eltávolítja a saját bejegyzését, majd újra hozzáadja, hogy az Android újra elindítsa a szolgáltatást, az általad engedélyezett jogosultság használatával. A többi kisegítő szolgáltatás nem változik.</string>
     <string name="a11y_keep_online_title">Kisegítő szolgáltatás folyamatos működtetése</string>
     <string name="a11y_keep_online_state_on">Be</string>
     <string name="a11y_keep_online_state_off">Ki</string>
@@ -2501,12 +2501,12 @@
     <string name="a11y_keep_online_dialog_title">Folyamatosan működjön a kisegítő szolgáltatás?</string>
     <string name="a11y_keep_online_benefits">Előnyök</string>
     <string name="a11y_keep_online_benefit_shizuku">Nem kell hozzá, hogy a Shizuku folyamatosan fusson: egyszeri engedélyezés után akkor is vissza tudja állítani a kisegítő szolgáltatást, ha a Shizuku újraindul vagy leáll.</string>
-    <string name="a11y_keep_online_benefit_no_tap">Nem kell minden alkalommal a \"Javítás\" gombra koppintani: ha a rendszer törli vagy megakasztja a kisegítő szolgáltatást, a Minis a háttérben újrapróbálkozik, legfeljebb 2 alkalommal.</string>
+    <string name="a11y_keep_online_benefit_no_tap">Nem kell minden alkalommal a \"Javítás\" gombra koppintani: ha a rendszer törli vagy megakasztja a kisegítő szolgáltatást, a Minis Retry a háttérben újrapróbálkozik, legfeljebb 2 alkalommal.</string>
     <string name="a11y_keep_online_benefit_interruptions">Kevesebb megszakítás: az ütemezett feladatok és az ügynök futásai ritkábban hiúsulnak meg amiatt, hogy a kisegítő szolgáltatás kiesett.</string>
     <string name="a11y_keep_online_benefit_only_minis">Csak a Minist érinti: a TalkBack és a többi kisegítő szolgáltatás érintetlen marad.</string>
     <string name="a11y_keep_online_benefit_turn_off">Bármikor kikapcsolható: a kapcsoló kikapcsolásakor a jogosultság visszavonásra kerül.</string>
     <string name="a11y_keep_online_notes">Tudnivalók</string>
-    <string name="a11y_keep_online_note_permission">Ez megadja a \"biztonságos beállítások módosítása\" jogosultságot, amely rendszerszintű engedély. A Minis kizárólag a saját kisegítő szolgáltatás-bejegyzésének visszaállítására használja.</string>
+    <string name="a11y_keep_online_note_permission">Ez megadja a \"biztonságos beállítások módosítása\" jogosultságot, amely rendszerszintű engedély. A Minis Retry kizárólag a saját kisegítő szolgáltatás-bejegyzésének visszaállítására használja.</string>
     <string name="a11y_keep_online_note_your_choice">Ha te magad kapcsolod ki, nem kapcsolódik be automatikusan. Ha az alkalmazást kényszerítetten leállítják, az újraindítás után legfeljebb egyszer áll vissza, és értesítést kapsz.</string>
     <string name="a11y_keep_online_note_notified">Minden automatikus visszaállításról értesítést kapsz.</string>
     <string name="a11y_keep_online_allow">Engedélyezés és bekapcsolás</string>
@@ -2514,11 +2514,11 @@
     <string name="a11y_keep_online_unavailable_no_shizuku">Shizuku szükséges, amely nem fut vagy nincs engedélyezve.</string>
     <string name="a11y_keep_online_unavailable_first_use">Akkor érhető el, miután a kisegítő szolgáltatást egyszer engedélyezted.</string>
     <string name="a11y_keep_online_refused">Az Android elutasította az engedélyt. Xiaomi telefonokon kapcsold be az \"USB-hibakeresés (Biztonsági beállítások)\" opciót a Fejlesztői beállításokban, majd próbáld újra. A kézi javítás továbbra is működik.</string>
-    <string name="a11y_keep_online_revoke_pending">Visszavonás függőben: az engedély addig marad, amíg a Shizuku legközelebb csatlakozik és visszavonja, vagy amíg a Minist el nem távolítod. A Minis már nem használja.</string>
+    <string name="a11y_keep_online_revoke_pending">Visszavonás függőben: az engedély addig marad, amíg a Shizuku legközelebb csatlakozik és visszavonja, vagy amíg a Minist el nem távolítod. A Minis Retry már nem használja.</string>
     <string name="a11y_keep_online_channel">Kisegítő szolgáltatás helyreállítása</string>
-    <string name="a11y_keep_online_restored">A Minis kisegítő szolgáltatása automatikusan helyreállt.</string>
+    <string name="a11y_keep_online_restored">A Minis Retry kisegítő szolgáltatása automatikusan helyreállt.</string>
     <string name="a11y_keep_online_failed">A kisegítő szolgáltatás helyreállítása nem sikerült</string>
-    <string name="a11y_keep_online_restored_body">A Minis kisegítő szolgáltatását eltávolították vagy leállították, most újra csatlakozik. Koppints a megtekintéshez.</string>
+    <string name="a11y_keep_online_restored_body">A Minis Retry kisegítő szolgáltatását eltávolították vagy leállították, most újra csatlakozik. Koppints a megtekintéshez.</string>
     <string name="a11y_keep_online_failed_body">Koppints, hogy magad javítsd ki.</string>
     <string name="a11y_keep_online_stopped">Az automatikus helyreállítás leállt</string>
     <string name="a11y_keep_online_action_view">Megtekintés</string>
@@ -2655,7 +2655,7 @@
     <string name="voice_panel_clear_all">Összes törlése</string>
     <string name="system_permissions_a11y_restricted_manual_steps">Először próbáld bekapcsolni a Minist a Kisegítő lehetőségeknél. Ha az Android blokkolja, keresd az \"Korlátozott beállítások engedélyezése\" lehetőséget a felugró ablakban. Egyébként az alkalmazás adatlapján találod: lehet, hogy a ⋮ menüben vagy lejjebb az oldalon.</string>
     <string name="system_permissions_a11y_restricted_manual_open">Megnyitja az alkalmazás adatlapját</string>
-    <string name="system_permissions_a11y_restricted_possible">Ha a Minis kapcsolója szürke, lehet, hogy az Android blokkolja, mert ez a példány letöltött APK-fájlból lett telepítve. Ha bekapcsolható, figyelmen kívül hagyhatod.</string>
+    <string name="system_permissions_a11y_restricted_possible">Ha a Minis Retry kapcsolója szürke, lehet, hogy az Android blokkolja, mert ez a példány letöltött APK-fájlból lett telepítve. Ha bekapcsolható, figyelmen kívül hagyhatod.</string>
     <string name="system_permissions_a11y_restricted_already">Már engedélyezted? Kapcsold be a Minist a Beállítások → Kisegítő lehetőségek alatt. Ez az értesítés eltűnik, amint a szolgáltatás be van kapcsolva.</string>
     <string name="chat_error_model_refused_category">A modellszolgáltató használati szabályzata letiltotta (kategória: %1$s). Ha ebben a csevegésben folytatod vagy átfogalmazod, valószínűleg ismét letiltja – válts másik modellre, vagy indíts új csevegést.</string>
     <string name="folder_drop_failed">Nem sikerült hozzáadni ezeket a fájlokat egy új csevegéshez</string>

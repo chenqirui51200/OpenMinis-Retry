@@ -2,6 +2,7 @@ package com.openminis.app.provider
 
 import com.openminis.app.data.model.AgentToolDefinition
 import com.openminis.app.data.model.LLMError
+import com.openminis.app.data.model.RetryKind
 import com.openminis.app.data.model.LLMMessage
 import com.openminis.app.data.model.LLMModel
 import com.openminis.app.data.model.LLMResponse
@@ -176,7 +177,7 @@ fun Flow<LLMStreamChunk>.failOnSilentEmptyCompletion(providerName: String): Flow
             "LLMProvider",
             "$providerName: stream completed with no content and no finish reason — treating as transient upstream failure",
         )
-        throw LLMError.TransientError("Server returned an empty response (connection dropped or upstream error)")
+        throw LLMError.TransientError("Server returned an empty response (connection dropped or upstream error)", retryKind = RetryKind.SILENT)
     }
 }
 

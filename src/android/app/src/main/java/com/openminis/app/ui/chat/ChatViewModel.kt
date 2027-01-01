@@ -34,6 +34,13 @@ import com.openminis.app.data.db.CompactMarkerEntity
 import com.openminis.app.data.model.AgentContentPart
 import com.openminis.app.data.model.AgentToolDefinition
 import com.openminis.app.data.model.LLMError
+import com.openminis.app.data.model.RequestRetryStore
+import com.openminis.app.data.model.RetryBudget
+import com.openminis.app.data.model.RetryEnd
+import com.openminis.app.data.model.RetryKind
+import com.openminis.app.data.model.RetryTransport
+import com.openminis.app.data.model.RetryStep
+import com.openminis.app.data.model.RateLimitText
 import com.openminis.app.data.model.LLMMessage
 import com.openminis.app.data.model.LLMModel
 import com.openminis.app.data.model.LLMStreamChunk
@@ -2095,7 +2102,24 @@ class ChatViewModel(
     }
 
     /** The frozen trim applied to a compacted history (measurement and requests share it). */
+    private val _lastWindow = MutableStateFlow<QuotedHistory.Report?>(null)
+    internal val lastWindow = _lastWindow.asStateFlow()
+
+    private val rollingWindow = RollingWindow()
+    private fun summaryScope(): RollingWindow.Scope? {
+        val id = _selectedGroupId.value
+        val policy = RequestRetryStore.load(context,id)
+        return if (policy.historyKeep > 0 && policy.summaryOutside)
+            RollingWindow.Scope(activeSessionId, id, policy.historyKeep) else null
+    }
+
+    private fun quotedKeep(): Int = RequestRetryStore.historyKeep(context, _selectedGroupId.value)
+
     private fun applyFrozenTrim(compacted: List<LLMMessage>): List<LLMMessage> {
+        // Same copy for token measurement and dispatch. Existing user-selected
+        // compact/revert boundaries stay intact. Never feed a quote back to storage.
+        val keep = quotedKeep()
+        if (keep > 0) return QuotedHistory.project(compacted, keep, summaryScope()?.let(rollingWindow::lookup))
         val state = trimState?.takeIf { trimStateSid == activeSessionId } ?: return compacted
         return ContextTrimPlanner.apply(compacted, state, trimOffloader) ?: run {
             // A cut-off key is gone (history rebuilt by retry / rerun / revert): plan again.
@@ -2115,6 +2139,7 @@ class ChatViewModel(
      */
     private fun replanTrim(site: String, allowCollapse: Boolean): ContextTrimPlanner.Result? {
         lastTrimPlanEscalates = false
+        if (quotedKeep() > 0) return null
         val wm = currentWatermarks() ?: return null
         // [T-ctx-trim-plan-window] A plan (and its collapse unlock) made for
         // another window is dropped before anything is measured: a larger
@@ -5653,6 +5678,8 @@ class ChatViewModel(
             resolveAttachmentsRoot = ::requestBudgetSpillRoot,
             onRequestBudget = ::onRequestBudgetPlan,
             trim = ::applyFrozenTrim,
+            windowTurns = quotedKeep(),
+            windowRewrite = summaryScope()?.let(rollingWindow::lookup),
             imageLimits = ::currentImageLimits,
         )
 
@@ -6202,6 +6229,11 @@ class ChatViewModel(
             // request that tripped the threshold still went out over-length —
             // the warning arrived alongside the failure it was meant to avoid.
             ContextPolicy.CheckResult.NEEDS_COMPACT -> {
+                // Give the prefix-only pass a chance before the hard in-loop gate.
+                val scope = summaryScope()
+                if (scope != null && agentHistory.count { it.role == LLMMessage.Role.ASSISTANT } > scope.keep)
+                    return PreSendContextAction.PROCEED
+                if (quotedKeep() > 0) return PreSendContextAction.ASK_USER
                 if (com.openminis.app.data.AutoCompactPrefs.isEnabled()) {
                     AppLogger.info(
                         TAG,
@@ -6368,7 +6400,7 @@ class ChatViewModel(
         // [T-ctx-trim-ladder] Trim first (no model call): reasoning, offload,
         // skeleton. Collapsing whole iterations waits until a model summary had
         // its chance, unless none is available here.
-        val compactAvailable = currentContextPolicy()?.first?.let { !it.exhaustedOnly } == true &&
+        val compactAvailable = quotedKeep() == 0 && currentContextPolicy()?.first?.let { !it.exhaustedOnly } == true &&
             compactionsSoFar < maxInLoopCompactions && !lastInLoopCompactionMadeNoProgress
         replanTrim("in-loop", allowCollapse = !compactAvailable)
         val escalate = lastTrimPlanEscalates && compactAvailable
@@ -6397,7 +6429,7 @@ class ChatViewModel(
             ContextPolicy.CheckResult.OK -> InLoopContextAction.PROCEED
 
             ContextPolicy.CheckResult.NEEDS_COMPACT -> {
-                val canCompact = compactionsSoFar < maxInLoopCompactions && !lastInLoopCompactionMadeNoProgress
+                val canCompact = compactAvailable && compactionsSoFar < maxInLoopCompactions && !lastInLoopCompactionMadeNoProgress
                 if (!canCompact) return settleWithoutCompacting(m, window, compactionsSoFar)
                 // [T-ctx-trim-ladder] Collapse first when a summary could not
                 // pay for its model call; compact only if that is not enough.
@@ -11308,13 +11340,37 @@ class ChatViewModel(
         }
     }
 
-    private fun unwrapFlowException(e: Throwable): Throwable {
-        var cause: Throwable? = e
-        while (cause != null) {
-            if (cause is com.openminis.app.data.model.LLMError) return cause
-            cause = cause.cause
+    private suspend fun waitForModelRetry(
+        step: RetryStep, error: Throwable, model: String,
+        id: String, text: String, blocks: List<AssistantBlock>,
+    ) {
+        if (!kotlin.coroutines.coroutineContext.isActive) throw CancellationException("stopped before retry countdown")
+        try {
+            withContext(Dispatchers.Main) {
+                _autoRetryMax.value = step.max
+                _autoRetryAttempt.value = step.attempt
+                _retryLog.value = RetryLog.append(
+                    _retryLog.value, attempt = step.attempt, maxAttempts = step.max,
+                    atMs = System.currentTimeMillis(), error = error.message ?: error.javaClass.simpleName,
+                    model = model, endpoint = _providerName.value.ifBlank { null }, delaySec = step.delaySec,
+                )
+                updateAssistantMessage(id, text, true, blocks, isAwaitingModelResponse = true)
+            }
+            for (remaining in step.delaySec downTo 1) {
+                _autoRetryCountdown.value = remaining
+                kotlinx.coroutines.delay(1000)
+            }
+        } catch (ce: CancellationException) {
+            _autoRetryAttempt.value = 0
+            throw ce
+        } finally {
+            _autoRetryCountdown.value = 0
         }
-        return e
+    }
+
+    private fun unwrapFlowException(e: Throwable): Throwable {
+        // callbackFlow wraps model errors. Bound traversal even for cyclic causes.
+        return generateSequence(e) { it.cause }.take(16).filterIsInstance<LLMError>().firstOrNull() ?: e
     }
 
     /**
@@ -12421,7 +12477,18 @@ class ChatViewModel(
                 loopSystemPrompt,
                 if (helperWrapUpInjected) emptyList() else agentTools,
             )
-            effectiveContextWindowTokens()?.takeIf { it > 0 }?.let { window ->
+            val rollScope = summaryScope()
+            if (rollScope != null && pendingScriptedTurn == null) {
+                val active = RequestContextBuilder.compacted(agentHistory, currentCompaction(), COMPACT_KEEP_RECENT_USER_TURNS)
+                val providerForSummary = currentProvider
+                val limit = ((effectiveContextWindowTokens() ?: 32768) - 2048).coerceIn(1024, 48000)
+                val state = rollingWindow.prepare(active, rollScope, limit) {
+                    rollingWindow.generate(providerForSummary, it)
+                }
+                if (state?.issue != null) _lastWindow.value = state
+            }
+            if (rollScope == null) rollingWindow.clear()
+            effectiveContextWindowTokens()?.takeIf { it > 0 && rollScope == null }?.let { window ->
                 offloadContextIfNeeded(
                     contextWindow = window,
                     // [T-ctx-measure-outbound] Not `lastContextTokens`: after an
@@ -12762,6 +12829,9 @@ class ChatViewModel(
             // Stream the response — with auto-retry on transient errors, then fallback.
             // callbackFlow wraps throws into CancellationException(cause=LLMError),
             // so we catch at collect level and unwrap.
+            val retryPolicy = RequestRetryStore.load(context, _selectedGroupId.value)
+            val retryBudget = RetryBudget(retryPolicy)
+            var addEmptyReminder = false
             var collectDone = false
             var retryAttempt = 0  // per-turn auto-retry counter (resets on each new turn)
             // [FIX-261029-08] What started this turn's re-sends, so a 429 that
@@ -12776,6 +12846,15 @@ class ChatViewModel(
             // text. See QueuedCallbackReminder.
             var callbackReminder: QueuedCallbackReminder.Plan? = null
             while (!collectDone) {
+                if (!kotlin.coroutines.coroutineContext.isActive) throw CancellationException("stopped before send")
+                var requestHadOutput = false
+                turnFinishReason = null
+                turnRefusalCategory = null
+                turnRefusalExplanation = null
+                turnReasoningBlob = null
+                dedupeStartCounts.clear()
+                dedupeCompleteCounts.clear()
+                inFlightRenamedId.clear()
                 // [ISS-036, T-provider-live-check] Before every request: is the
                 // provider this turn is about to use still there and enabled?
                 // A stream already open is never interrupted - this only runs
@@ -12937,6 +13016,10 @@ class ChatViewModel(
                         // tool-less wrap-up turn, which is ending anyway.
                         lastSentImages = requestContext.diagnostics.sentImages
                         var requestMessages = requestContext.messages
+                        _lastWindow.value = requestContext.diagnostics.compaction.window?.copy(
+                            retained = requestMessages.count { it.role == LLMMessage.Role.ASSISTANT },
+                            estimated = dispatchInputTokens,
+                        )
                         if (!helperWrapUpInjected) {
                             val reminder = callbackReminder ?: QueuedCallbackReminder.plan(_promptQueue.value)
                             if (reminder != null) {
@@ -12951,6 +13034,9 @@ class ChatViewModel(
                                 callbackReminder = reminder
                                 requestMessages = withReminder
                             }
+                        }
+                        if (addEmptyReminder) {
+                            requestMessages = QueuedCallbackReminder.inject(requestMessages, EmptyTurnRecovery.REMINDER.trim())
                         }
                         requestMessages = withStallRetryNotice(requestMessages)   // [PAR-261111-04]
                         // [FIX-261029-08] A large request is given longer for
@@ -12971,6 +13057,8 @@ class ChatViewModel(
                     }
                     attemptUsage = null
                     turnChunks.collect { chunk ->
+                if (chunk !is LLMStreamChunk.Started && chunk !is LLMStreamChunk.Usage &&
+                    chunk !is LLMStreamChunk.Finished) requestHadOutput = true
                 // [T-STALL-DIAG] Mark first byte back from the provider and log
                 // the time-to-first-chunk once per turn.
                 if (firstChunkSeen.compareAndSet(false, true)) {
@@ -13352,6 +13440,11 @@ class ChatViewModel(
                         // dropped the input and cache from message_start.
                         attemptUsage = com.openminis.app.usage.UsageChunkMerger.merge(attemptUsage, chunk.usage)
                         lastUsage = attemptUsage
+                        if (scriptedTurn == null) {
+                            val measured = chunk.usage.latestContextTokens.takeIf { it > 0 }
+                                ?: chunk.usage.inputTokens.takeIf { it > 0 }
+                            if (measured != null) _lastWindow.value = _lastWindow.value?.copy(reported = measured)
+                        }
                         // Update context token count for next turn's dynamicMaxTokens()
                         // and publish to _lastTurnContextTokens so the ContextPolicy
                         // gate in [checkContextBeforeSend] can see the latest pressure
@@ -13448,6 +13541,17 @@ class ChatViewModel(
                     lastUiUpdateMs = 0L
                     lastFileToolInputMs = 0L
                     lastOtherToolInputMs = 0L
+                    // Handle configured empty replies and partial EOF before history / tool dispatch.
+                    if (toolCalls.isEmpty() && scriptedTurn == null) {
+                        val terminal = retryBudget.terminalFailure(
+                            finish = turnFinishReason,
+                            text = turnTextSb.isNotBlank() || EmptyTurnRecovery.turnHasText("", allToolBlocks, turnStartBlockIndex),
+                            reasoning = turnReasoningBlob ?: turnThinking.toString(),
+                            exemptEmpty = (userAskDeferredThisRun && userAskAskedThisRun) ||
+                                com.openminis.app.agent.userask.UserAskAnsweredStall.exemptsEmptyReply(answeredAskNudgeTurn, turn),
+                        )
+                        if (terminal != null) throw terminal
+                    }
                     collectDone = true
                     // [T-android-fallback-chain-refill] A turn that streamed
                     // cleanly ends the failure streak: whatever was wrong with
@@ -13500,6 +13604,9 @@ class ChatViewModel(
                     // cannot drain the failed attempt's reasoning back onto the bubble.
                     releaseThinking(discard = true)
                     val actual = unwrapFlowException(e)
+                    if (RetryTransport.cancelled(actual) || !kotlin.coroutines.coroutineContext.isActive) {
+                        throw CancellationException("model request cancelled")
+                    }
                     // [PAR-261111-04] Every failed request of a sub agent passes
                     // here: count its stream stalls, and have the first re-send
                     // after one tell it to keep tool calls small.
@@ -13511,6 +13618,17 @@ class ChatViewModel(
                             if (!helperStallNoticeSent) helperStallNoticePending = true
                             AppLogger.info(TAG_STREAM, "[subagent_stall] count=$helperStallCount seconds=$helperStallSeconds")
                         }
+                    }
+                    // No automatic cross-provider disclosure, compaction or futile resend on a turn cap.
+                    val terminalError = when (actual) {
+                        is LLMError.ProviderError -> actual.httpStatus == 499 || RetryTransport.noReplay(actual.detail)
+                        is LLMError.TransientError -> actual.httpStatus == 499 || RetryTransport.noReplay(actual.detail)
+                        else -> false
+                    }
+                    if (terminalError || com.openminis.app.data.model.GatewayLimit.turnLimit(actual.message)) {
+                        _autoRetryAttempt.value = 0
+                        _autoRetryCountdown.value = 0
+                        throw actual
                     }
                     val isRateLimit = actual is com.openminis.app.data.model.LLMError.RateLimited
                     // [T-android-503-fallback] A confirmed HTTP 5xx, taken from
@@ -13547,65 +13665,30 @@ class ChatViewModel(
                     // same-model retries that its own body says are pointless.
                     val isTransient = actual is com.openminis.app.data.model.LLMError.NetworkError ||
                         actual is com.openminis.app.data.model.LLMError.TransientError
-                    if (isTransient && retryAttempt < AUTO_RETRY_DELAYS_SEC.size) {
-                        // [T-android-stop-retry-countdown] A stopped turn must
-                        // not start a countdown: the failure it would show is
-                        // most likely the Stop itself (OkHttp reports a
-                        // cancelled call as an IOException, i.e. NetworkError).
-                        // Mirrors iOS streamWithAutoRetry's checkCancellation.
-                        if (!kotlin.coroutines.coroutineContext.isActive) throw CancellationException("stopped before retry countdown")
-                        // [FIX-261029-08] 3 s at least before re-sending a
-                        // request that timed out after it went out.
-                        val delaySec = autoRetryDelaySec(retryAttempt, actual)
-                        if (retryCause == null) retryCause = actual as? com.openminis.app.data.model.LLMError
+                    val kind = if (liveProblem == null) RetryKind.classify(actual, requestHadOutput) else null
+                    val retryable = (isTransient || RetryTransport.additionalTransient(actual, kind)) &&
+                        kind != RetryKind.CERTIFICATE && kind != RetryKind.DECODE
+                    val custom = kind?.let { retryBudget.take(it, when (actual) {
+                        is LLMError.RateLimited -> actual.retryAfterSec
+                        is LLMError.ProviderError -> actual.retryAfterSec
+                        is LLMError.TransientError -> actual.retryAfterSec
+                        else -> null
+                    }) }
+                    val step = if (retryable && kind != null && retryPolicy.legacy(kind) &&
+                        kind != RetryKind.EMPTY && kind != RetryKind.DSML &&
+                        !(actual is LLMError.TransientError && actual.terminal) && retryAttempt < AUTO_RETRY_DELAYS_SEC.size
+                    ) {
+                        val delaySec = autoRetryDelaySec(retryAttempt, actual).let {
+                            if (kind == RetryKind.TIMEOUT && retryAttempt == 0) maxOf(it, ABANDONED_REQUEST_RETRY_DELAY_SEC) else it
+                        }
                         retryAttempt += 1
-                        val errDesc = actual.message ?: actual.javaClass.simpleName
-                        Log.w(TAG, "🔁 Transient error on ${currentProvider.model.displayName}, retry $retryAttempt/${AUTO_RETRY_DELAYS_SEC.size} in ${delaySec}s: $errDesc")
-                        withContext(Dispatchers.Main) {
-                            _autoRetryAttempt.value = retryAttempt
-                            _autoRetryMax.value = AUTO_RETRY_DELAYS_SEC.size
-                            // [T-android-retry-badge] No red "<error> — retrying (n/3)…"
-                            // bar any more: a retry is not a failure the user acts on,
-                            // and the bar vanished afterwards with no trace. The row
-                            // shows "<name> is thinking…" with a yellow "↻ n/3" badge
-                            // (autoRetryAttempt), whose sheet lists this generation's
-                            // retries. Only a final failure, after the ladder and any
-                            // fallback, reaches the error banner (unchanged).
-                            _retryLog.value = RetryLog.append(
-                                _retryLog.value,
-                                attempt = retryAttempt,
-                                maxAttempts = AUTO_RETRY_DELAYS_SEC.size,
-                                atMs = System.currentTimeMillis(),
-                                error = errDesc,
-                                model = currentProvider.model.displayName,
-                                endpoint = _providerName.value.ifBlank { null },
-                                delaySec = delaySec,
-                            )
-                            // Awaiting the retried response: keeps the typing row
-                            // (and its badge) on screen under any partial output.
-                            updateAssistantMessage(
-                                assistantId, accumulatedText + turnTextSb.toString(), true, allToolBlocks,
-                                isAwaitingModelResponse = true,
-                            )
-                        }
-                        try {
-                            for (remaining in delaySec downTo 1) {
-                                _autoRetryCountdown.value = remaining
-                                kotlinx.coroutines.delay(1000)
-                            }
-                        } catch (ce: CancellationException) {
-                            // [T-android-stop-retry-countdown] Stopped
-                            // mid-countdown. Reset the counters the countdown
-                            // owns; the row's "… retrying (n/3)…" error is
-                            // taken down by cancelStream, which runs on Main
-                            // while that row is still the last assistant row
-                            // (clearing it from here could land on a queued
-                            // drain's new row 200 ms later).
-                            _autoRetryAttempt.value = 0
-                            throw ce
-                        } finally {
-                            _autoRetryCountdown.value = 0
-                        }
+                        RetryStep(retryAttempt, AUTO_RETRY_DELAYS_SEC.size, delaySec)
+                    } else custom
+                    if (step != null) {
+                        if (retryCause == null) retryCause = actual as? LLMError
+                        if (kind == RetryKind.EMPTY) addEmptyReminder = true
+                        waitForModelRetry(step, actual, currentProvider.model.displayName,
+                            assistantId, accumulatedText + turnTextSb.toString(), allToolBlocks)
                         // Clear inline error so the retry attempt can start cleanly.
                         withContext(Dispatchers.Main) {
                             clearInlineError()
@@ -13820,7 +13903,8 @@ class ChatViewModel(
                     val isDirectEntryOverflow = _selectedGroupId.value == null &&
                         ContextOverflowGuard.isContextOverflow(overflowErr?.httpStatus, overflowErr?.detail)
                     val shouldFallback = !isDirectEntryOverflow && (isRateLimit || is5xx || isFallbackableError ||
-                        loopFallbackStrategy == com.openminis.app.data.model.FallbackStrategy.always)
+                        loopFallbackStrategy == com.openminis.app.data.model.FallbackStrategy.always ||
+                        retryPolicy.end == RetryEnd.NEXT) && retryPolicy.end != RetryEnd.STOP
                     // [T-android-fallback-chain-refill] Rebuild from the live
                     // group, excluding everything already tried in this streak,
                     // instead of popping a queue that can only shrink. The
@@ -13839,7 +13923,9 @@ class ChatViewModel(
                     // 2026-10-29). Only after that retry fails does it fall
                     // back as before.
                     val limited = (actual as? com.openminis.app.data.model.LLMError.RateLimited)?.withCause(retryCause)
-                    val limitedWait = limited?.sameModelRetryDelaySec
+                    val limitedWait = if (limited != null && kind != null && retryPolicy.legacy(kind)) {
+                        if (retryPolicy.respectServer) limited.sameModelRetryDelaySec else RateLimitText.DEFAULT_SAME_MODEL_WAIT_SEC
+                    } else null
                     val sameModelFirst = limited != null && limitedWait != null && !rateLimitRetried &&
                         _selectedGroupId.value == null
                     val nextCandidate = if (!shouldFallback || sameModelFirst) {
@@ -13864,7 +13950,7 @@ class ChatViewModel(
                     // stop reason arrives here as this TransientError (provider
                     // failOnSilentEmptyCompletion), after the same-model ladder.
                     if (actual is com.openminis.app.data.model.LLMError.TransientError &&
-                        actual.message?.startsWith("Server returned an empty response") == true
+                        kind == RetryKind.SILENT
                     ) {
                         AppLogger.warning(
                             TAG_STREAM,
@@ -13903,6 +13989,8 @@ class ChatViewModel(
                         // on B that one 1s retry would have survived burned B
                         // instead. iOS gives each entry its own ladder.
                         retryAttempt = 0
+                        retryBudget.reset()
+                        addEmptyReminder = false
                         rateLimitRetried = false
                         // [T-fallback-respects-user-switch] The fallback is this
                         // turn's business; the session binding is the user's. If
@@ -13935,6 +14023,10 @@ class ChatViewModel(
                             updateAssistantMessage(assistantId, accumulatedText + turnTextSb.toString(), true, allToolBlocks)
                         }
                         // Reset turn state for retry with new provider
+                        while (allToolBlocks.size > turnStartBlockIndex) allToolBlocks.removeAt(allToolBlocks.lastIndex)
+                        pendingChunkSb.setLength(0)
+                        lastFlushedLen = 0
+                        lastUiUpdateMs = 0L
                         turnTextSb.setLength(0)
                         currentTextBlockSb = null
                         // [T-android-tool-splits-reply-fix] Fresh stream from a
@@ -14129,7 +14221,8 @@ class ChatViewModel(
                     val completionTokens = lastUsage?.outputTokens
                     val reasoningTokens = lastUsage?.reasoningTokens
                     val gap = if (completionTokens != null && reasoningTokens != null) completionTokens - reasoningTokens else null
-                    when (val step = DsmlLeak.next(dsmlLeakRetries)) {
+                    val leakStep = if (retryPolicy.legacy(RetryKind.DSML)) DsmlLeak.next(dsmlLeakRetries) else DsmlLeak.Step.GiveUp
+                    when (val step = leakStep) {
                         is DsmlLeak.Step.Retry -> {
                             dsmlLeakRetries = step.attempt
                             // [PERF-261126-01] thinking_$turn was just removed; Stop must not re-add it.
@@ -14160,7 +14253,7 @@ class ChatViewModel(
                             val leakMeta = allToolBlocks.filter { it.kind == "tool_use" }.associateBy { it.id }
                             persistAssistantTurn(leakParts, lastUsage, null, leakMeta, uiAssistantId = assistantId, streamMs = turnStreamMs)
                             withContext(Dispatchers.Main) {
-                                setInlineError(context.getString(R.string.chat_error_dsml_tool_call_leak))
+                                setInlineError(context.getString(if (retryPolicy.legacy(RetryKind.DSML)) R.string.chat_error_dsml_tool_call_leak else R.string.rr_dsml_failed))
                             }
                             markLiveInterruption()
                             _canResume.value = true
@@ -14375,7 +14468,7 @@ class ChatViewModel(
                     // EmptyTurnRecovery for the rationale and the measured
                     // callback-tail failure rate. The loop owns the once-per-run
                     // guard and the mutation; the object owns the decision.
-                    val plan = EmptyTurnRecovery.plan(agentHistory, didInjectEmptyToolReminder)
+                    val plan = EmptyTurnRecovery.plan(agentHistory, didInjectEmptyToolReminder || !retryPolicy.legacy(RetryKind.EMPTY))
                     // Inject the one-shot reminder per [plan]; false when there
                     // is none to inject (GiveUp).
                     fun injectEmptyTurnReminder(): Boolean = when (plan) {
@@ -14416,7 +14509,7 @@ class ChatViewModel(
                     // with an error, is never picked again, so the walk ends.
                     val reminderAlreadySent = didInjectEmptyToolReminder
                     _activeEntryId.value?.let { emptyStreakEntryIds.add(it) }
-                    val inGroup = _selectedGroupId.value != null
+                    val inGroup = retryPolicy.fallback(_selectedGroupId.value != null)
                     var emptyRoute = EmptyTurnFallback.route(
                         loopFallbackStrategy, inGroup, plan !is EmptyTurnRecovery.Plan.GiveUp, hasNextMember = true,
                     )
@@ -20248,6 +20341,7 @@ Scheduled tasks: crontab / at / nohup loops will stop when the app is suspended,
     }
 
     override fun onCleared() {
+        rollingWindow.clear()
         // The shared player is not this view model's: what it is reading
         // finishes even after the chat is closed, as on iOS.
         replyReadAloudJob?.cancel()
@@ -22340,6 +22434,8 @@ internal object RequestContextBuilder {
         val trim: (List<LLMMessage>) -> List<LLMMessage> = { it },
         /** [FIX-261029-04] This session's image limits: the default, or lowered after a too-large refusal. */
         val imageLimits: () -> ImageBudget.RequestLimits = { ImageBudget.RequestLimits.DEFAULT },
+        val windowTurns: Int = 0,
+        val windowRewrite: ((String) -> String?)? = null,
     )
 
     enum class CompactionMode {
@@ -22352,6 +22448,7 @@ internal object RequestContextBuilder {
 
     /** What [compacted] did. [injectedAt] indexes the summary-carrying message in its output. */
     class CompactionTrace {
+        var window: QuotedHistory.Report? = null
         var mode: CompactionMode? = null
         var anchorIdx: Int? = null
         var priorIdx: Int? = null
@@ -22394,7 +22491,12 @@ internal object RequestContextBuilder {
     fun build(input: Input, onOutbound: (List<LLMMessage>) -> Unit = {}): RequestContext {
         val compactionTrace = CompactionTrace()
         val orphanTrace = OrphanTrace()
-        val outbound = outbound(input, compactionTrace, orphanTrace)
+        // This callback belongs only to this dispatch. Passive context measurements
+        // must not change the usage sheet or display warnings.
+        val dispatch = if (input.windowTurns > 0) input.copy(trim = { active ->
+            QuotedHistory.project(active, input.windowTurns, input.windowRewrite) { compactionTrace.window = it }
+        }) else input
+        val outbound = outbound(dispatch, compactionTrace, orphanTrace)
         onOutbound(outbound)
         var plan: ImageBudget.RequestBudgetPlan? = null
         var sent = ImageBudget.SentImages.NONE

@@ -134,8 +134,9 @@ fun OnboardingModelSelectionScreen(
         }
     }
 
-    LaunchedEffect(Unit) {
-        if (fetchAttempted) return@LaunchedEffect
+    val autoRefresh = providerRepository.modelListAutoRefresh.collectAsState().value
+    LaunchedEffect(autoRefresh) {
+        if (fetchAttempted || !autoRefresh) return@LaunchedEffect
         if (allEntries.isEmpty()) {
             runBoundedFetch()
             return@LaunchedEffect
@@ -199,7 +200,11 @@ fun OnboardingModelSelectionScreen(
 
             Spacer(Modifier.height(8.dp))
 
-            if (allEntries.isEmpty() && !fetching && failureDetail != null) {
+            if (allEntries.isEmpty() && !autoRefresh && !fetchAttempted && !fetching) {
+                MinisButton(onClick = { runBoundedFetch() }) {
+                    Text(stringResource(R.string.provider_refresh_model_list))
+                }
+            } else if (allEntries.isEmpty() && !fetching && failureDetail != null) {
                 ModelFetchFailure(
                     detail = failureDetail.orEmpty(),
                     instances = enabledInstances.map { it.id to it.label },

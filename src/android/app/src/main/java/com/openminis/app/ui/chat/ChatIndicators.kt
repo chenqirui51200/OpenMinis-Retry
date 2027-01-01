@@ -205,6 +205,7 @@ internal fun TypingIndicator(
     // yet (0 = hide): "Connected · waiting for the first token · 12s" under
     // the line, so a gateway holding the first token is not a bare spinner.
     firstTokenWaitSeconds: Int = 0,
+    retrySeconds: Int = 0,
 ) {
     // [T-android-decorative-anim-perf] Shared 30 fps tick instead of a private
     // 90 fps infinite transition; the layer-lambda read below was already right.
@@ -245,7 +246,8 @@ internal fun TypingIndicator(
             }
         }
         Text(
-            text = stringResource(R.string.chat_typing_indicator, soulName),
+            text = if (retrySeconds > 0) stringResource(R.string.rr_countdown, retrySeconds)
+                else stringResource(R.string.chat_typing_indicator, soulName),
             fontSize = 15.sp,
             color = ChatColors.tertiaryText,
             style = lineStyle,

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Minis</string>
+    <string name="app_name">Minis Retry</string>
     <string name="new_chat">New Chat</string>
     <string name="settings">Settings</string>
     <string name="providers">Providers</string>
@@ -57,7 +57,7 @@
     <string name="check_update_later">Later</string>
     <string name="check_update_open_release">Open Release Page</string>
     <string name="check_update_verify_failed">The download did not pass verification. Please try again.</string>
-    <string name="check_update_package_invalid">The downloaded package is not a newer version of Minis, so it was not installed.</string>
+    <string name="check_update_package_invalid">The downloaded package is not a newer version of Minis Retry, so it was not installed.</string>
     <string name="check_update_checking">Checking…</string>
     <string name="check_update_up_to_date">You\'re on the latest version.</string>
     <string name="check_update_no_release">No release published yet.</string>
@@ -149,8 +149,8 @@
     <!-- [T-android-a11y-force-stop-recovery] Accessibility grant repair. Shown
          when a force-stop has stripped the service out of Settings.Secure. -->
     <string name="a11y_repair_dialog_title">Accessibility turned off</string>
-    <string name="a11y_repair_dialog_message_shizuku">Minis lost its accessibility permission — this happens after the app is force-stopped. Shizuku is available, so it can be restored right now without opening Settings.</string>
-    <string name="a11y_repair_dialog_message_manual">Minis lost its accessibility permission — this happens after the app is force-stopped. Re-enable Minis under Settings → Accessibility to continue.</string>
+    <string name="a11y_repair_dialog_message_shizuku">Minis Retry lost its accessibility permission — this happens after the app is force-stopped. Shizuku is available, so it can be restored right now without opening Settings.</string>
+    <string name="a11y_repair_dialog_message_manual">Minis Retry lost its accessibility permission — this happens after the app is force-stopped. Re-enable Minis Retry under Settings → Accessibility to continue.</string>
     <string name="a11y_repair_action_repair">Repair now</string>
     <string name="a11y_repair_action_open_settings">Open Settings</string>
     <string name="a11y_repair_cancel">Not now</string>
@@ -162,14 +162,14 @@
     <string name="a11y_repair_failed">Repair failed — try enabling it in Settings</string>
     <string name="a11y_repair_footer_shizuku">Android removes the accessibility grant whenever an app is force-stopped, and does not restore it automatically. Shizuku can write it back directly.</string>
     <string name="a11y_repair_footer_manual">Android removes the accessibility grant whenever an app is force-stopped, and does not restore it automatically. Install and authorize Shizuku to repair this in one tap in future.</string>
-    <string name="a11y_repair_footer_direct">Android removes the accessibility grant whenever an app is force-stopped, and does not restore it automatically. Minis can restore it with the permission you allowed.</string>
+    <string name="a11y_repair_footer_direct">Android removes the accessibility grant whenever an app is force-stopped, and does not restore it automatically. Minis Retry can restore it with the permission you allowed.</string>
     <string name="a11y_stuck_dialog_title">Accessibility isn\'t running</string>
-    <string name="a11y_stuck_dialog_message">Android lists Minis as enabled but isn\'t running the service. Shizuku can restart it now. Other accessibility services aren\'t changed.</string>
+    <string name="a11y_stuck_dialog_message">Android lists Minis Retry as enabled but isn\'t running the service. Shizuku can restart it now. Other accessibility services aren\'t changed.</string>
     <string name="a11y_restart_row">Restart accessibility service</string>
-    <string name="a11y_restart_row_sub">Android lists Minis as enabled but isn\'t running it</string>
-    <string name="a11y_restart_failed">Restart failed — turn Minis off and on in Settings</string>
-    <string name="a11y_restart_footer">Shizuku removes the Minis entry and adds it back so Android starts the service again. Other accessibility services aren\'t changed.</string>
-    <string name="a11y_restart_footer_direct">Minis removes its entry and adds it back so Android starts the service again, using the permission you allowed. Other accessibility services aren\'t changed.</string>
+    <string name="a11y_restart_row_sub">Android lists Minis Retry as enabled but isn\'t running it</string>
+    <string name="a11y_restart_failed">Restart failed — turn Minis Retry off and on in Settings</string>
+    <string name="a11y_restart_footer">Shizuku removes the Minis Retry entry and adds it back so Android starts the service again. Other accessibility services aren\'t changed.</string>
+    <string name="a11y_restart_footer_direct">Minis Retry removes its entry and adds it back so Android starts the service again, using the permission you allowed. Other accessibility services aren\'t changed.</string>
     <string name="a11y_keep_online_title">Keep accessibility online</string>
     <string name="a11y_keep_online_state_on">On</string>
     <string name="a11y_keep_online_state_off">Off</string>
@@ -179,12 +179,12 @@
     <string name="a11y_keep_online_dialog_title">Keep accessibility online?</string>
     <string name="a11y_keep_online_benefits">Benefits</string>
     <string name="a11y_keep_online_benefit_shizuku">Doesn\'t need Shizuku to stay online: after one grant, it can restore accessibility even if Shizuku restarts or stops.</string>
-    <string name="a11y_keep_online_benefit_no_tap">No tapping \"Repair\" each time: if the system clears or stalls accessibility, Minis retries in the background, up to 2 times.</string>
+    <string name="a11y_keep_online_benefit_no_tap">No tapping \"Repair\" each time: if the system clears or stalls accessibility, Minis Retry retries in the background, up to 2 times.</string>
     <string name="a11y_keep_online_benefit_interruptions">Fewer interruptions: scheduled tasks and Agent runs fail less often because accessibility dropped.</string>
-    <string name="a11y_keep_online_benefit_only_minis">Changes only Minis: TalkBack and other accessibility services are left alone.</string>
+    <string name="a11y_keep_online_benefit_only_minis">Changes only Minis Retry: TalkBack and other accessibility services are left alone.</string>
     <string name="a11y_keep_online_benefit_turn_off">Turn it off anytime: turning off the switch revokes the permission.</string>
     <string name="a11y_keep_online_notes">Good to know</string>
-    <string name="a11y_keep_online_note_permission">This grants the \"modify secure settings\" permission, a system-level permission. Minis uses it only to restore its own accessibility entry.</string>
+    <string name="a11y_keep_online_note_permission">This grants the \"modify secure settings\" permission, a system-level permission. Minis Retry uses it only to restore its own accessibility entry.</string>
     <string name="a11y_keep_online_note_your_choice">Once you turn it off yourself, it won\'t be turned on automatically. If the app is force-stopped, it\'s restored at most once after restarting, and you\'re notified.</string>
     <string name="a11y_keep_online_note_notified">You\'re notified every time it restores automatically.</string>
     <string name="a11y_keep_online_allow">Allow and turn on</string>
@@ -192,16 +192,16 @@
     <string name="a11y_keep_online_unavailable_no_shizuku">Needs Shizuku, which isn\'t running or authorized.</string>
     <string name="a11y_keep_online_unavailable_first_use">Available after the accessibility service has been enabled once.</string>
     <string name="a11y_keep_online_refused">Android refused the permission. On Xiaomi phones, turn on \"USB debugging (Security settings)\" in Developer options, then try again. Repairing by hand still works.</string>
-    <string name="a11y_keep_online_revoke_pending">Revoke pending: the permission stays until Shizuku next connects, when it\'s revoked, or until Minis is uninstalled. Minis has stopped using it.</string>
+    <string name="a11y_keep_online_revoke_pending">Revoke pending: the permission stays until Shizuku next connects, when it\'s revoked, or until Minis Retry is uninstalled. Minis Retry has stopped using it.</string>
     <string name="a11y_keep_online_channel">Accessibility recovery</string>
-    <string name="a11y_keep_online_restored">Minis\'s accessibility was restored automatically.</string>
+    <string name="a11y_keep_online_restored">Minis Retry\'s accessibility was restored automatically.</string>
     <string name="a11y_keep_online_failed">Restoring accessibility failed</string>
-    <string name="a11y_keep_online_restored_body">Minis\'s accessibility service was removed or stopped, and it\'s connected again. Tap to view.</string>
+    <string name="a11y_keep_online_restored_body">Minis Retry\'s accessibility service was removed or stopped, and it\'s connected again. Tap to view.</string>
     <string name="a11y_keep_online_failed_body">Tap to repair it yourself.</string>
     <string name="a11y_keep_online_stopped">Automatic restore stopped</string>
     <string name="a11y_keep_online_action_view">View</string>
     <string name="a11y_keep_online_action_stop">Stop restoring automatically</string>
-    <string name="bg_service_notification_title">Minis Agent Active</string>
+    <string name="bg_service_notification_title">Minis Retry Agent Active</string>
     <string name="bg_service_notification_text">%1$s | %2$s | %3$s</string>
     <string name="bg_service_notification_text_running">%1$s | %2$s</string>
     <!-- Shown on the ongoing notification / Live Update chip once the agent
@@ -419,7 +419,7 @@
     <string name="settings_section_logs">Logs</string>
     <string name="settings_logs_subtitle">View and export app logs</string>
     <string name="settings_section_about">About</string>
-    <string name="settings_about_minis">About Minis</string>
+    <string name="settings_about_minis">About Minis Retry</string>
     <string name="settings_about_subtitle">Version and project info</string>
     <string name="settings_privacy_policy">Privacy Policy</string>
     <string name="settings_feedback">Feedback</string>
@@ -2185,30 +2185,30 @@
     <string name="system_permissions_title">System Permissions</string>
     <string name="system_permissions_subtitle">OS-level permissions granted from system Settings</string>
     <string name="system_permissions_section_a11y">Accessibility</string>
-    <string name="system_permissions_a11y_row">Minis Accessibility Service</string>
+    <string name="system_permissions_a11y_row">Minis Retry Accessibility Service</string>
     <string name="system_permissions_a11y_enabled">Enabled — android-a11y-cli is ready</string>
     <string name="system_permissions_a11y_disabled">Disabled — tap to enable in system Settings</string>
-    <string name="system_permissions_a11y_footer">Required by android-a11y-cli for UI-tree reads, gesture injection, and event monitoring. Without this, Agents cannot drive other apps. Toggle the switch under Minis on the next screen.</string>
+    <string name="system_permissions_a11y_footer">Required by android-a11y-cli for UI-tree reads, gesture injection, and event monitoring. Without this, Agents cannot drive other apps. Toggle the switch under Minis Retry on the next screen.</string>
     <string name="system_permissions_a11y_oem_header">Service keeps getting killed?</string>
     <string name="system_permissions_a11y_oem_footer">%1$s may show \"this service has failed\" and stop the accessibility service in the background. Whitelist autostart and remove the battery restriction so it stays connected.</string>
     <string name="system_permissions_a11y_oem_autostart">Add to autostart whitelist</string>
-    <string name="system_permissions_a11y_oem_autostart_sub">Open the autostart manager and enable Minis</string>
+    <string name="system_permissions_a11y_oem_autostart_sub">Open the autostart manager and enable Minis Retry</string>
     <string name="system_permissions_a11y_oem_battery">Remove background / battery restriction</string>
     <string name="system_permissions_a11y_oem_battery_sub">Set battery usage to \"No restrictions\"</string>
     <string name="system_permissions_a11y_restricted_header">Toggle greyed out? (\"Restricted setting\")</string>
-    <string name="system_permissions_a11y_restricted_footer">Android blocks the accessibility toggle for apps installed from a downloaded APK file. This is an OS security policy, not a Minis bug — nothing is wrong with your install. Allowing restricted settings only re-enables the toggle; it grants nothing on its own, and you still choose whether to turn the service on.</string>
+    <string name="system_permissions_a11y_restricted_footer">Android blocks the accessibility toggle for apps installed from a downloaded APK file. This is an OS security policy, not a Minis Retry bug — nothing is wrong with your install. Allowing restricted settings only re-enables the toggle; it grants nothing on its own, and you still choose whether to turn the service on.</string>
     <string name="system_permissions_a11y_restricted_manual">Allow restricted settings</string>
-    <string name="system_permissions_a11y_restricted_manual_steps">Try turning on Minis under Accessibility first. If Android blocks it, look for \"Allow restricted settings\" on that prompt. Otherwise find it on this app\'s info page: it may be under the ⋮ menu, or further down the page.</string>
+    <string name="system_permissions_a11y_restricted_manual_steps">Try turning on Minis Retry under Accessibility first. If Android blocks it, look for \"Allow restricted settings\" on that prompt. Otherwise find it on this app\'s info page: it may be under the ⋮ menu, or further down the page.</string>
     <string name="system_permissions_a11y_restricted_manual_open">Opens this app\'s info page</string>
     <string name="system_permissions_a11y_restricted_shizuku">Allow restricted settings via Shizuku</string>
-    <string name="system_permissions_a11y_restricted_shizuku_sub">One tap — clears the flag without leaving Minis</string>
+    <string name="system_permissions_a11y_restricted_shizuku_sub">One tap — clears the flag without leaving Minis Retry</string>
     <string name="system_permissions_a11y_restricted_working">Allowing…</string>
     <string name="system_permissions_a11y_restricted_failed">Failed — use the manual steps below</string>
-    <string name="system_permissions_a11y_restricted_possible">If the Minis toggle is greyed out, Android may be blocking it because this copy was installed from a downloaded APK file. If it can be switched on, you can ignore this.</string>
-    <string name="system_permissions_a11y_restricted_already">Already allowed it? Turn on Minis under Settings → Accessibility. This notice goes away once the service is on.</string>
-    <string name="a11y_service_label">Minis Accessibility</string>
-    <string name="a11y_service_description">Lets Minis read on-screen UI structure, perform taps and gestures, and receive system events on behalf of Agents invoking android-a11y-cli.</string>
-    <string name="a11y_service_summary">UI-layer automation backend for Minis</string>
+    <string name="system_permissions_a11y_restricted_possible">If the Minis Retry toggle is greyed out, Android may be blocking it because this copy was installed from a downloaded APK file. If it can be switched on, you can ignore this.</string>
+    <string name="system_permissions_a11y_restricted_already">Already allowed it? Turn on Minis Retry under Settings → Accessibility. This notice goes away once the service is on.</string>
+    <string name="a11y_service_label">Minis Retry Accessibility</string>
+    <string name="a11y_service_description">Lets Minis Retry read on-screen UI structure, perform taps and gestures, and receive system events on behalf of Agents invoking android-a11y-cli.</string>
+    <string name="a11y_service_summary">UI-layer automation backend for Minis Retry</string>
     <string name="back">Back</string>
 
     <!-- Welcome / onboarding (T332) -->
@@ -2226,7 +2226,7 @@
     <string name="sessionlist_welcome_step_done">Done</string>
 
     <!-- T-pwa-1: WebApp shortcut foundation (renamed from PWA) -->
-    <string name="webapp_activity_label">Minis WebApp</string>
+    <string name="webapp_activity_label">Minis Retry WebApp</string>
     <string name="webapp_source_missing">Source file no longer exists.</string>
     <string name="webapp_external_nav_blocked">External navigation blocked.</string>
     <string name="webapp_pin_unsupported">Pin shortcut not supported on this launcher.</string>
@@ -2243,7 +2243,7 @@
     <string name="attachment_file_missing">This file no longer exists.</string>
     <string name="attachment_image_original_missing">The original is gone. This is the smaller copy sent to the model.</string>
     <string name="webapp_source_missing_body">The file backing this shortcut was moved or deleted.</string>
-    <string name="webapp_open_in_minis">Open in Minis</string>
+    <string name="webapp_open_in_minis">Open in Minis Retry</string>
     <!-- T-pwa-preview-polish: floating toolbar -->
     <string name="webapp_action_close">Close</string>
     <string name="webapp_action_fullscreen">Enter fullscreen</string>

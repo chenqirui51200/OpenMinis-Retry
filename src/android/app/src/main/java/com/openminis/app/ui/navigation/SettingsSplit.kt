@@ -43,6 +43,7 @@ internal object SettingsSplit {
     val ROW_ROUTES: Map<String, String> = linkedMapOf(
         "Providers" to Routes.PROVIDER_LIST,
         "ModelGroups" to Routes.MODEL_GROUPS,
+        "RequestRetry" to Routes.REQUEST_RETRY,
         "Usage" to Routes.USAGE_STATS,
         "Appearance" to Routes.APPEARANCE,
         "AgentTools" to Routes.AGENT_TOOLS,
@@ -131,6 +132,7 @@ internal fun SettingsListPane(
         },
         onProvidersClick = row("Providers"),
         onModelGroupsClick = row("ModelGroups"),
+        onRequestRetryClick = row("RequestRetry"),
         onRootfsClick = row("Rootfs"),
         onBackupClick = row("Backup"),
         onEnvVarsClick = row("EnvVars"),

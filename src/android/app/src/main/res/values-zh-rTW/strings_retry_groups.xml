@@ -1,0 +1,18 @@
+<resources>
+    <string name="rx_scope">策略套用範圍</string>
+    <string name="rx_all">所有模型群組共用設定</string>
+    <string name="rx_each">各模型群組分開設定</string>
+    <string name="rx_edit">目前編輯</string>
+    <string name="rx_default">全域預設 · 含直連模型</string>
+    <string name="rx_help">視窗與重試分別繼承全域設定。切回共用模式不會刪除群組設定。</string>
+    <string name="rx_window">動態歷史視窗</string>
+    <string name="rx_retry">分類重試與回退策略</string>
+    <string name="rx_revert">已獨立設定 · 點此恢復繼承</string>
+    <string name="rx_follow">跟隨全域 · 修改後獨立生效</string>
+    <string name="rx_refresh">模型清單自動更新與間隔</string>
+    <string name="rx_addons">Minis Retry 附加設定</string>
+    <string name="rx_backup">預設不選。視窗和重試包含全域及群組設定。換機建議同時備份服務商。原版僅還原一般項目。</string>
+    <string name="rx_restore">僅覆寫勾選的項目。依 ID 或本次服務商合併結果配對，找不到的群組略過。</string>
+    <string name="rx_invalid">無法讀取或儲存此附加設定</string>
+    <string name="rx_skipped">%1$s：已略過 %2$d 個無法配對或有衝突的群組。</string>
+</resources>

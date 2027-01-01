@@ -30,6 +30,7 @@ import org.json.JSONObject
 import java.io.BufferedReader
 import java.io.InputStreamReader
 import java.util.concurrent.TimeUnit
+import com.openminis.app.provider.ModelStreamError
 import com.openminis.app.provider.failOnSilentEmptyCompletion
 import com.openminis.app.provider.thinking.ThinkingRuleResolver
 
@@ -210,11 +211,11 @@ class GeminiProvider(
             var line: String?
             while (reader.readLine().also { line = it } != null) {
                 val l = line ?: continue
-                if (!l.startsWith("data: ")) continue
-                val payload = l.removePrefix("data: ")
+                if (!l.startsWith("data:")) continue
+                val payload = l.removePrefix("data:").trimStart()
 
                 val json = try { JSONObject(payload) } catch (_: Exception) { continue }
-
+                if (ModelStreamError.failed(json)) throw ModelStreamError.from(json)
                 if (!started) {
                     send(LLMStreamChunk.Started)
                     started = true
@@ -248,7 +249,7 @@ class GeminiProvider(
                     lastFinishReason = reason
                 }
             }
-            send(LLMStreamChunk.Finished(lastFinishReason ?: "end_turn"))
+            send(LLMStreamChunk.Finished(lastFinishReason))
         } catch (e: Exception) {
             cancel("Stream error", mapError(e))
         } finally {
@@ -615,12 +616,16 @@ class GeminiProvider(
     }
 
     private fun extractFinishReason(json: JSONObject): String? {
+        val blocked = json.optJSONObject("promptFeedback")?.optString("blockReason").orEmpty()
+        if (blocked.isNotBlank() && blocked != "BLOCK_REASON_UNSPECIFIED" && blocked != "null") return "content_filter"
         val candidates = json.optJSONArray("candidates") ?: return null
         val first = candidates.optJSONObject(0) ?: return null
         val reason = first.safeOptString("finishReason", "").ifEmpty { return null }
         return when (reason) {
             "STOP" -> "end_turn"
             "MAX_TOKENS" -> "max_tokens"
+            "SAFETY", "BLOCKLIST", "PROHIBITED_CONTENT", "SPII", "RECITATION", "IMAGE_SAFETY",
+            "IMAGE_PROHIBITED_CONTENT", "IMAGE_RECITATION" -> "content_filter"
             else -> reason.lowercase()
         }
     }
@@ -709,6 +714,7 @@ class GeminiProvider(
 
     /** [retryAfter]: the response's Retry-After header, for a 429 (FIX-261029-08). */
     private fun mapHttpError(statusCode: Int, body: String, retryAfter: String? = null): LLMError {
+        com.openminis.app.data.model.GatewayLimit.http(statusCode, body, retryAfter)?.let { return it }
         if (statusCode == 401 || statusCode == 403) return LLMError.InvalidApiKey()
         if (statusCode == 429) return LLMError.RateLimited.fromResponse(retryAfter, body)
         val message = "Gemini API error $statusCode: ${body.take(200)}"

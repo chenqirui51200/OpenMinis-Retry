@@ -1,0 +1,9 @@
+<resources>
+    <string name="provider_auto_refresh_models">自動重新整理模型清單</string>
+    <string name="provider_auto_refresh_help">適用於所有服務商。關閉後，啟動應用程式、返回前景、新增服務商和登入時都不會自動重新整理。仍可在服務商詳細資料頁手動重新整理。</string>
+    <string name="provider_refresh_interval_title">自動重新整理間隔</string>
+    <string name="provider_refresh_interval_min">%1$d 分鐘</string>
+    <string name="provider_refresh_interval_hour">%1$d 小時</string>
+    <string name="provider_refresh_minutes_field">自訂分鐘數（1–10080）</string>
+    <string name="provider_refresh_interval_help">預設 6 小時。在前景按間隔檢查，回到前景時補查，到期才重新整理。也可隨時手動重新整理。</string>
+</resources>

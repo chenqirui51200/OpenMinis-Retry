@@ -66,6 +66,7 @@ class BackupExporter(
          * package that references content it does not contain.
          */
         val snapshotAtMillis: Long = System.currentTimeMillis(),
+        val extras: Set<RetryExtra> = emptySet(),
     )
 
     data class Summary(
@@ -200,6 +201,23 @@ class BackupExporter(
                 exportSecrets(staging, options.categories)
             }
 
+            if (options.extras.isNotEmpty()) {
+                val repo = providerRepository ?: app?.providerRepositoryOrNull
+                val hasGroups = options.extras.any { it == RetryExtra.WINDOW || it == RetryExtra.RETRY }
+                val ids = if (hasGroups) {
+                    checkNotNull(repo).awaitConfigLoaded()
+                    repo.config.value.modelGroups.map { it.id }.toSet()
+                } else emptySet()
+                val raw = com.openminis.app.data.model.RequestRetryStore.snapshot(context)
+                if (RetryExtra.REFRESH in options.extras) checkNotNull(repo)
+                for (extra in options.extras) {
+                    val payload = RetryArchive.payload(extra, raw, ids,
+                        repo?.modelListAutoRefresh?.value ?: true, repo?.modelRefreshMinutes?.value ?: 360)
+                    RetryArchive.write(staging, extra, payload)
+                    note("Minis Retry: ${extra.key}")
+                }
+            }
+
             // Blob index last — it is only complete once every category has
             // offered its files.
             writeBlobIndex(blobStore.blobIndex, staging)
@@ -215,6 +233,8 @@ class BackupExporter(
                 val kdf = BackupCrypto.currentKDF(salt)
                 val derived = BackupCrypto.deriveKeys(options.passphrase, kdf)
                 encryptStagedMembers(staging, derived)
+                for (extra in options.extras) check(!File(staging, extra.path).exists() &&
+                    File(staging, extra.member(true)).isFile)
                 encryption = BackupManifest.Encryption(BackupCrypto.SCHEME, kdf, derived.verifier)
                 keys = derived
                 // Every category's bytes are now ciphertext, so the per-category

@@ -6,7 +6,7 @@ package com.openminis.app.data
  * an automatic check may run, and whether a badge shows. No Android, no I/O -
  * [UpdateChecker] and [UpdateStateStore] feed it and act on the answers.
  *
- * Distribution rules (spec, final revision - one repo, OpenMinis/OpenMinis):
+ * Base distribution rules; Retry further limits these via retryStable:
  *  - stable: tag `X.Y` (patch `X.Y.Z`, never `X.Y.0`), not a prerelease;
  *  - beta: a prerelease tagged `0-beta-build<N>`, titled
  *    `Android 1.16-beta.3 (build 31)`. Clients 1.12-1.15 ignore the
@@ -94,7 +94,7 @@ object UpdatePolicy {
     data class ApkName(val version: String, val build: Int, val abi: String)
 
     /** The release protocol: `^MinisApp-(?<ver>.+)-build(?<build>\d+)-(?<abi>[\w-]+)\.apk$`. */
-    private val APK_NAME = Regex("^MinisApp-(.+)-build(\\d+)-([\\w-]+)\\.apk$")
+    private val APK_NAME = Regex("^(?:MinisApp|Minis-Retry)-(.+)-build(\\d+)-([\\w-]+)\\.apk$")
 
     /**
      * `MinisApp-1.16-beta.3-build31-arm64-v8a.apk` -> (1.16-beta.3, 31,
@@ -106,7 +106,7 @@ object UpdatePolicy {
         val m = APK_NAME.matchEntire(name.trim()) ?: return null
         val build = m.groupValues[2].toIntOrNull() ?: return null
         val ver = m.groupValues[1].takeIf { it.isNotBlank() } ?: return null
-        return ApkName(ver, build, m.groupValues[3])
+        return ApkName(ver, build, m.groupValues[3].let { if (it == "arm64") "arm64-v8a" else it })
     }
 
     fun buildFromApkName(name: String): Int? = parseApkName(name)?.build
@@ -165,27 +165,37 @@ object UpdatePolicy {
         val htmlUrl: String,
     )
 
-    /** ABIs named in our APK file names. */
-    private val KNOWN_ABIS = listOf("arm64-v8a", "armeabi-v7a", "x86_64", "x86")
+    // Keep the reusable upstream policy intact; the live fork only consumes stable releases.
+    private val preview = Regex("""(?i)(?:^|[-._ ])(?:alpha|beta|pre|preview|rc|nightly|dev|test|debug)(?:[0-9]|[-._ ]|$)""")
+    fun retryStable(release: Release): Release? {
+        if (!eligible(release, Channel.STABLE) || preview.containsMatchIn(release.tag)) return null
+        return release.copy(assets = release.assets.filterNot { preview.containsMatchIn(it.name) })
+    }
+
+    // Accept numeric Retry releases, including the older -arm64.apk files.
+    // A malformed build must not silently become a build-less legacy asset.
+    private val retryApk = Regex(
+        """Minis-Retry-\d+(?:\.\d+)+(?:-(?:retry|beta)\.\d+)?(?:-build([1-9]\d*))?-(arm64-v8a|arm64|armeabi-v7a|x86_64|x86)\.apk"""
+    )
 
     /**
-     * The APK for this device: the first of [supportedAbis] (best first, as
-     * Build.SUPPORTED_ABIS lists them) that an APK name carries; else an APK
-     * naming no ABI at all (universal); else null - an APK built for another
-     * ABI must not be offered.
+     * The APK for this device: the first Retry APK of [supportedAbis] (best
+     * first, as Build.SUPPORTED_ABIS lists them), choosing the highest build
+     * number for that ABI. Foreign, demo, and universal APKs are rejected.
      */
     fun chooseApk(assets: List<Asset>, supportedAbis: List<String>): Asset? {
-        val apks = assets.filter { it.name.endsWith(".apk", ignoreCase = true) }
-        // An APK on the protocol carries its ABI; a name with a build number
-        // beats a legacy name for the same ABI.
-        fun abiOf(a: Asset): String? = parseApkName(a.name)?.abi
-            ?: KNOWN_ABIS.firstOrNull { a.name.contains("-$it", ignoreCase = true) }
-        for (abi in supportedAbis) {
-            apks.filter { abiOf(it).equals(abi, ignoreCase = true) }
-                .maxByOrNull { if (parseApkName(it.name) != null) 1 else 0 }
-                ?.let { return it }
+        val candidates = assets.mapNotNull { asset ->
+            val match = retryApk.matchEntire(asset.name) ?: return@mapNotNull null
+            val raw = match.groupValues[1]
+            val build = if (raw.isEmpty()) 0 else raw.toIntOrNull() ?: return@mapNotNull null
+            val abi = match.groupValues[2].let { if (it == "arm64") "arm64-v8a" else it }
+            Triple(asset, abi, build)
         }
-        return apks.firstOrNull { abiOf(it) == null }
+        for (abi in supportedAbis) {
+            candidates.filter { it.second.equals(abi, ignoreCase = true) }
+                .maxByOrNull { it.third }?.let { return it.first }
+        }
+        return null
     }
 
     /**

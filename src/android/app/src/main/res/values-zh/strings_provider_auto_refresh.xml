@@ -1,0 +1,9 @@
+<resources>
+    <string name="provider_auto_refresh_models">自动刷新模型列表</string>
+    <string name="provider_auto_refresh_help">适用于所有服务商。关闭后，启动应用、返回前台、添加服务商和登录时都不会自动刷新。仍可在服务商详情页手动刷新。</string>
+    <string name="provider_refresh_interval_title">自动刷新间隔</string>
+    <string name="provider_refresh_interval_min">%1$d 分钟</string>
+    <string name="provider_refresh_interval_hour">%1$d 小时</string>
+    <string name="provider_refresh_minutes_field">自定义分钟数（1–10080）</string>
+    <string name="provider_refresh_interval_help">默认 6 小时。在前台按间隔检查，回到前台时补查，到期才刷新。也可随时手动刷新。</string>
+</resources>

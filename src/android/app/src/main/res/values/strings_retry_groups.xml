@@ -1,0 +1,18 @@
+<resources>
+    <string name="rx_scope">Policy scope</string>
+    <string name="rx_all">All groups together</string>
+    <string name="rx_each">Per model group</string>
+    <string name="rx_edit">Editing</string>
+    <string name="rx_default">Global defaults and direct models</string>
+    <string name="rx_help">Window and retry rules inherit separately. Switching to shared mode keeps saved overrides.</string>
+    <string name="rx_window">History window</string>
+    <string name="rx_retry">Retry and fallback rules</string>
+    <string name="rx_revert">Customized · Tap to inherit again</string>
+    <string name="rx_follow">Inherited · Edit below to override</string>
+    <string name="rx_refresh">Model refresh and interval</string>
+    <string name="rx_addons">Minis Retry extras</string>
+    <string name="rx_backup">Off by default. Window and retry include group overrides. Include Providers when migrating. Original Minis restores only standard items.</string>
+    <string name="rx_restore">Only selected settings are replaced. Groups match by ID or provider merge; unmatched groups are skipped.</string>
+    <string name="rx_invalid">Could not load or save this setting</string>
+    <string name="rx_skipped">%1$s: skipped %2$d missing or conflicting groups.</string>
+</resources>

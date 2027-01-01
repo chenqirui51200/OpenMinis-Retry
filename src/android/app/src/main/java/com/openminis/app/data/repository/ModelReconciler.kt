@@ -28,9 +28,11 @@ import kotlinx.coroutines.launch
 internal class ModelReconciler(
     private val scope: CoroutineScope,
     private val lookup: (String) -> ProviderInstance?,
+    private val shouldRun: () -> Boolean = { true },
     private val refresh: suspend (ProviderInstance, Boolean) -> Unit,
 ) {
     fun trigger(instanceId: String, forceRefresh: Boolean): Job = scope.launch {
+        if (!shouldRun()) return@launch
         val instance = lookup(instanceId)
         if (instance == null) {
             Log.i(TAG, "[ModelReconcile] $instanceId no longer exists; skipped")

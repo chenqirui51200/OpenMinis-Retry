@@ -4,6 +4,7 @@ import android.util.Base64
 import com.openminis.app.data.model.AgentContentPart
 import com.openminis.app.data.model.AgentToolDefinition
 import com.openminis.app.data.model.LLMError
+import com.openminis.app.data.model.RetryKind
 import com.openminis.app.data.model.LLMMediaAttachment
 import com.openminis.app.data.model.LLMMessage
 import com.openminis.app.data.model.LLMModel
@@ -55,6 +56,7 @@ import org.json.JSONObject
 import java.io.BufferedReader
 import java.io.InputStreamReader
 import java.util.concurrent.TimeUnit
+import com.openminis.app.provider.ModelStreamError
 import com.openminis.app.provider.failOnSilentEmptyCompletion
 
 class OpenAIProvider private constructor(
@@ -1577,6 +1579,7 @@ class OpenAIProvider private constructor(
             if (ttfbTimedOut.get()) {
                 throw LLMError.TransientError(
                     "No response from the server ${ttfbBudgetMs / 1000} seconds after the request — it had not started answering",
+                    retryKind = RetryKind.TIMEOUT,
                 )
             }
             throw e
@@ -1852,6 +1855,9 @@ class OpenAIProvider private constructor(
                     )
                     continue
                 }
+                if (ModelStreamError.failed(event)) {
+                    throw if (isResponsesAPI) ResponsesFailure.from(event) else ModelStreamError.from(event)
+                }
                 // [T-android-vm-store-leak] Gated on DEBUG. This dumps the ENTIRE
                 // raw SSE payload for every event — ~8.5k lines and 1.4 MB in a
                 // 3-hour device log, 20% of the whole file. The `$payload`
@@ -1999,37 +2005,6 @@ class OpenAIProvider private constructor(
                                 android.util.Log.d("ToolChain[Provider]", "→ ToolCallComplete (Responses) id=$combined name=${acc.name} args=${args.toString().take(300)}")
                                 send(LLMStreamChunk.ToolCallComplete(combined, acc.name, args))
                             }
-                        }
-                        type == "response.failed" -> {
-                            // [T-responses-terminal-events] Explicit terminal
-                            // handling instead of the generic fallthrough: pull
-                            // the structured error off the response object so
-                            // the thrown LLMError carries the real reason (and
-                            // so retry/fallback classification can act on it).
-                            // Official shape: response.status == "failed",
-                            // response.error = {code, message}. Mirrors iOS 637cd890.
-                            val resp = event.optJSONObject("response")
-                            val err = resp?.optJSONObject("error")
-                            val code = err?.optString("code")?.takeIf { it.isNotEmpty() } ?: "unknown"
-                            val message = err?.optString("message")?.takeIf { it.isNotEmpty() }
-                                ?: "response.failed with no error detail"
-                            com.openminis.app.logging.AppLogger.error(
-                                "OpenAIProvider",
-                                "Responses API response.failed — code=$code message=$message"
-                            )
-                            if (code == "server_error" || code == "rate_limit_exceeded") {
-                                // Transient family: retry on the same model
-                                // rather than falling back through the group.
-                                throw LLMError.TransientError("[$code] $message")
-                            }
-                            // [T-responses-overflow-status] A streamed failure has no
-                            // HTTP status, and ContextOverflowGuard deliberately refuses
-                            // status-less errors — so a structured context_length_exceeded
-                            // was never treated as an overflow (no ratio raise, no GH#352
-                            // self-heal, silent cross-model fallback on a pinned session).
-                            // That code is the request-too-big 400 in all but transport.
-                            val status = if (code == "context_length_exceeded") 400 else null
-                            throw LLMError.ProviderError("[$code] $message", httpStatus = status)
                         }
                         type == "response.incomplete" -> {
                             // [T-responses-terminal-events] The server ended the
@@ -2183,14 +2158,6 @@ class OpenAIProvider private constructor(
                     }
                 } else {
                     // Chat Completions API SSE parsing
-                    // Check for inline error (OpenRouter sends error inside SSE with empty choices)
-                    val inlineError = event.optJSONObject("error")
-                    if (inlineError != null) {
-                        val code = inlineError.optInt("code", 0)
-                        val msg = inlineError.optString("message", "Unknown SSE error")
-                        val err = mapHttpError(code, event.toString())
-                        throw err
-                    }
                     val choices = event.optJSONArray("choices")
                     if (choices != null && choices.length() > 0) {
                         val choice = choices.getJSONObject(0)
@@ -2342,7 +2309,7 @@ class OpenAIProvider private constructor(
             }
             // [FIX-261104-12] A stall that ended the read as end-of-stream
             // rather than as an exception is still the stall.
-            silenceStall.get()?.let { throw LLMError.TransientError(silence.message(it)) }
+            silenceStall.get()?.let { throw silence.failure(it) }
 
             // [T-android-think-prefix-stream] Stream-end flush, for streams that
             // end without a `[DONE]` sentinel. finishTurn() is idempotent, so
@@ -2460,7 +2427,7 @@ class OpenAIProvider private constructor(
                     toolCallEventCount == 0 && !sawUsageBlock
                 ) {
                     throw LLMError.TransientError(
-                        "stream closed without producing any data (model=${model.id})"
+                        "stream closed without producing any data (model=${model.id})", retryKind = RetryKind.SILENT,
                     )
                 }
             } else {
@@ -2481,7 +2448,7 @@ class OpenAIProvider private constructor(
             // [FIX-261104-12] The watchdog's cancel surfaces here as an
             // IOException ("Canceled" / "Socket closed"): report the stall.
             val stall = silenceStall.get()
-            cancel("Stream error", if (stall != null) LLMError.TransientError(silence.message(stall)) else mapError(e))
+            cancel("Stream error", if (stall != null) silence.failure(stall) else mapError(e))
         } finally {
             silenceWatchdog.cancel()
             reader.close()
@@ -3973,12 +3940,8 @@ class OpenAIProvider private constructor(
                         }
                     }
                 }
-                "response.failed", "error" -> {
-                    val msg = event.optJSONObject("response")?.optJSONObject("error")?.optString("message")
-                        ?.takeIf { it.isNotEmpty() }
-                        ?: event.optJSONObject("error")?.optString("message")?.takeIf { it.isNotEmpty() }
-                        ?: "Codex image generation failed"
-                    throw LLMError.ProviderError(msg)
+                "response.failed", "error", "response.error" -> {
+                    throw ResponsesFailure.from(event)
                 }
             }
         }
@@ -4788,6 +4751,7 @@ class OpenAIProvider private constructor(
         }
 
     private fun mapHttpError(statusCode: Int, body: String, retryAfter: String? = null): LLMError {
+        com.openminis.app.data.model.GatewayLimit.http(statusCode, body, retryAfter)?.let { return it }
         if (statusCode == 401 || statusCode == 403) return LLMError.InvalidApiKey()
         if (statusCode == 429) return LLMError.RateLimited.fromResponse(retryAfter, body)
 

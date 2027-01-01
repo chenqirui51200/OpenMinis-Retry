@@ -656,7 +656,15 @@ internal fun BoundsTrackedBlock(
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-internal fun InlineErrorBanner(error: String, onRetry: (() -> Unit)? = null) {
+internal fun InlineErrorBanner(error: String, onRetry: (() -> Unit)? = null, onChooseModel: (() -> Unit)? = null) {
+    val capped = onChooseModel != null && com.openminis.app.data.model.GatewayLimit.turnLimit(error)
+    val action = if (capped) onChooseModel else onRetry
+    if (capped && onRetry != null) {
+        androidx.compose.material3.TextButton(onClick = onRetry) {
+            Text(stringResource(R.string.chat_longpress_retry))
+        }
+    }
+    val display = if (capped) stringResource(R.string.rr_turn_limit) else error
     val clipboard = LocalClipboardManager.current
     Row(
         modifier = Modifier
@@ -682,7 +690,7 @@ internal fun InlineErrorBanner(error: String, onRetry: (() -> Unit)? = null) {
         Spacer(modifier = Modifier.width(8.dp))
         Text(
             // [T-in-chat-search] matches painted in place
-            text = com.openminis.app.ui.chat.search.rememberChatSearchHighlighted(error, com.openminis.app.ui.chat.search.ChatSearchUnits.ERROR),
+            text = com.openminis.app.ui.chat.search.rememberChatSearchHighlighted(display, com.openminis.app.ui.chat.search.ChatSearchUnits.ERROR),
             color = Color(0xFFFF3B30),
             fontSize = 12.sp,
             lineHeight = 16.sp,
@@ -690,13 +698,13 @@ internal fun InlineErrorBanner(error: String, onRetry: (() -> Unit)? = null) {
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f),
         )
-        if (onRetry != null) {
+        if (action != null) {
             Spacer(modifier = Modifier.width(8.dp))
             Row(
                 modifier = Modifier
                     .clip(RoundedCornerShape(50))
                     .background(Color(0xFFFF3B30).copy(alpha = 0.15f))
-                    .clickable(onClick = onRetry)
+                    .clickable(onClick = action)
                     .padding(horizontal = 10.dp, vertical = 3.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -707,7 +715,7 @@ internal fun InlineErrorBanner(error: String, onRetry: (() -> Unit)? = null) {
                     modifier = Modifier.size(10.dp),
                 )
                 Spacer(modifier = Modifier.width(4.dp))
-                Text(stringResource(R.string.chat_longpress_retry), color = Color(0xFFFF3B30), fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                Text(stringResource(if (capped) R.string.rr_switch else R.string.chat_longpress_retry), color = Color(0xFFFF3B30), fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
             }
         }
     }

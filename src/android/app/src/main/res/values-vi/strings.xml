@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Minis</string>
+    <string name="app_name">Minis Retry</string>
     <string name="new_chat">Cuộc trò chuyện mới</string>
     <string name="settings">Cài đặt</string>
     <string name="providers">Nhà cung cấp</string>
@@ -57,7 +57,7 @@
     <string name="check_update_later">Để sau</string>
     <string name="check_update_open_release">Mở trang phát hành</string>
     <string name="check_update_verify_failed">Tệp tải xuống không vượt qua bước xác minh. Vui lòng thử lại.</string>
-    <string name="check_update_package_invalid">Gói đã tải xuống không phải là phiên bản Minis mới hơn nên chưa được cài đặt.</string>
+    <string name="check_update_package_invalid">Gói đã tải xuống không phải là phiên bản Minis Retry mới hơn nên chưa được cài đặt.</string>
     <string name="check_update_checking">Đang kiểm tra…</string>
     <string name="check_update_up_to_date">Bạn đang dùng phiên bản mới nhất.</string>
     <string name="check_update_no_release">Chưa có bản phát hành nào.</string>
@@ -149,8 +149,8 @@
     <!-- [T-android-a11y-force-stop-recovery] Accessibility grant repair. Shown
          when a force-stop has stripped the service out of Settings.Secure. -->
     <string name="a11y_repair_dialog_title">Trợ năng đã bị tắt</string>
-    <string name="a11y_repair_dialog_message_shizuku">Minis đã mất quyền trợ năng — điều này xảy ra sau khi ứng dụng bị buộc dừng. Shizuku đang khả dụng nên có thể khôi phục quyền ngay bây giờ mà không cần mở Cài đặt.</string>
-    <string name="a11y_repair_dialog_message_manual">Minis đã mất quyền trợ năng — điều này xảy ra sau khi ứng dụng bị buộc dừng. Hãy bật lại Minis trong Cài đặt → Trợ năng để tiếp tục.</string>
+    <string name="a11y_repair_dialog_message_shizuku">Minis Retry đã mất quyền trợ năng — điều này xảy ra sau khi ứng dụng bị buộc dừng. Shizuku đang khả dụng nên có thể khôi phục quyền ngay bây giờ mà không cần mở Cài đặt.</string>
+    <string name="a11y_repair_dialog_message_manual">Minis Retry đã mất quyền trợ năng — điều này xảy ra sau khi ứng dụng bị buộc dừng. Hãy bật lại Minis Retry trong Cài đặt → Trợ năng để tiếp tục.</string>
     <string name="a11y_repair_action_repair">Sửa ngay</string>
     <string name="a11y_repair_action_open_settings">Mở Cài đặt</string>
     <string name="a11y_repair_cancel">Để sau</string>
@@ -162,14 +162,14 @@
     <string name="a11y_repair_failed">Sửa không thành công — hãy thử bật trong Cài đặt</string>
     <string name="a11y_repair_footer_shizuku">Android gỡ quyền trợ năng mỗi khi một ứng dụng bị buộc dừng và không tự động khôi phục. Shizuku có thể ghi lại quyền này trực tiếp.</string>
     <string name="a11y_repair_footer_manual">Android gỡ quyền trợ năng mỗi khi một ứng dụng bị buộc dừng và không tự động khôi phục. Hãy cài đặt và ủy quyền cho Shizuku để lần sau sửa chỉ bằng một lần nhấn.</string>
-    <string name="a11y_repair_footer_direct">Android gỡ quyền trợ năng mỗi khi một ứng dụng bị buộc dừng và không tự động khôi phục. Minis có thể khôi phục bằng quyền mà bạn đã cho phép.</string>
+    <string name="a11y_repair_footer_direct">Android gỡ quyền trợ năng mỗi khi một ứng dụng bị buộc dừng và không tự động khôi phục. Minis Retry có thể khôi phục bằng quyền mà bạn đã cho phép.</string>
     <string name="a11y_stuck_dialog_title">Trợ năng không chạy</string>
-    <string name="a11y_stuck_dialog_message">Android ghi nhận Minis là đã bật nhưng không chạy dịch vụ. Shizuku có thể khởi động lại dịch vụ ngay bây giờ. Các dịch vụ trợ năng khác không bị thay đổi.</string>
+    <string name="a11y_stuck_dialog_message">Android ghi nhận Minis Retry là đã bật nhưng không chạy dịch vụ. Shizuku có thể khởi động lại dịch vụ ngay bây giờ. Các dịch vụ trợ năng khác không bị thay đổi.</string>
     <string name="a11y_restart_row">Khởi động lại dịch vụ trợ năng</string>
-    <string name="a11y_restart_row_sub">Android ghi nhận Minis là đã bật nhưng không chạy dịch vụ</string>
-    <string name="a11y_restart_failed">Khởi động lại không thành công — hãy tắt rồi bật lại Minis trong Cài đặt</string>
-    <string name="a11y_restart_footer">Shizuku gỡ mục Minis rồi thêm lại để Android khởi động lại dịch vụ. Các dịch vụ trợ năng khác không bị thay đổi.</string>
-    <string name="a11y_restart_footer_direct">Minis gỡ mục của mình rồi thêm lại để Android khởi động lại dịch vụ, bằng quyền mà bạn đã cho phép. Các dịch vụ trợ năng khác không bị thay đổi.</string>
+    <string name="a11y_restart_row_sub">Android ghi nhận Minis Retry là đã bật nhưng không chạy dịch vụ</string>
+    <string name="a11y_restart_failed">Khởi động lại không thành công — hãy tắt rồi bật lại Minis Retry trong Cài đặt</string>
+    <string name="a11y_restart_footer">Shizuku gỡ mục Minis Retry rồi thêm lại để Android khởi động lại dịch vụ. Các dịch vụ trợ năng khác không bị thay đổi.</string>
+    <string name="a11y_restart_footer_direct">Minis Retry gỡ mục của mình rồi thêm lại để Android khởi động lại dịch vụ, bằng quyền mà bạn đã cho phép. Các dịch vụ trợ năng khác không bị thay đổi.</string>
     <string name="a11y_keep_online_title">Giữ trợ năng luôn hoạt động</string>
     <string name="a11y_keep_online_state_on">Bật</string>
     <string name="a11y_keep_online_state_off">Tắt</string>
@@ -179,12 +179,12 @@
     <string name="a11y_keep_online_dialog_title">Giữ trợ năng luôn hoạt động?</string>
     <string name="a11y_keep_online_benefits">Lợi ích</string>
     <string name="a11y_keep_online_benefit_shizuku">Không cần Shizuku luôn chạy: sau một lần cấp quyền, tính năng này có thể khôi phục trợ năng ngay cả khi Shizuku khởi động lại hoặc dừng.</string>
-    <string name="a11y_keep_online_benefit_no_tap">Không phải nhấn \"Sửa\" mỗi lần: nếu hệ thống xóa hoặc làm treo trợ năng, Minis sẽ thử lại trong nền, tối đa 2 lần.</string>
+    <string name="a11y_keep_online_benefit_no_tap">Không phải nhấn \"Sửa\" mỗi lần: nếu hệ thống xóa hoặc làm treo trợ năng, Minis Retry sẽ thử lại trong nền, tối đa 2 lần.</string>
     <string name="a11y_keep_online_benefit_interruptions">Ít bị gián đoạn hơn: các tác vụ đã lên lịch và các lượt chạy của tác nhân ít thất bại hơn do trợ năng bị ngắt.</string>
-    <string name="a11y_keep_online_benefit_only_minis">Chỉ thay đổi Minis: TalkBack và các dịch vụ trợ năng khác được giữ nguyên.</string>
+    <string name="a11y_keep_online_benefit_only_minis">Chỉ thay đổi Minis Retry: TalkBack và các dịch vụ trợ năng khác được giữ nguyên.</string>
     <string name="a11y_keep_online_benefit_turn_off">Tắt bất cứ lúc nào: tắt công tắc sẽ thu hồi quyền.</string>
     <string name="a11y_keep_online_notes">Điều cần biết</string>
-    <string name="a11y_keep_online_note_permission">Thao tác này cấp quyền \"sửa đổi cài đặt bảo mật\", một quyền cấp hệ thống. Minis chỉ dùng quyền này để khôi phục mục trợ năng của chính mình.</string>
+    <string name="a11y_keep_online_note_permission">Thao tác này cấp quyền \"sửa đổi cài đặt bảo mật\", một quyền cấp hệ thống. Minis Retry chỉ dùng quyền này để khôi phục mục trợ năng của chính mình.</string>
     <string name="a11y_keep_online_note_your_choice">Khi bạn đã tự tắt, tính năng sẽ không tự động bật lại. Nếu ứng dụng bị buộc dừng, trợ năng được khôi phục tối đa một lần sau khi khởi động lại và bạn sẽ nhận được thông báo.</string>
     <string name="a11y_keep_online_note_notified">Bạn sẽ nhận được thông báo mỗi lần trợ năng được tự động khôi phục.</string>
     <string name="a11y_keep_online_allow">Cho phép và bật</string>
@@ -192,16 +192,16 @@
     <string name="a11y_keep_online_unavailable_no_shizuku">Cần Shizuku, nhưng Shizuku chưa chạy hoặc chưa được ủy quyền.</string>
     <string name="a11y_keep_online_unavailable_first_use">Dùng được sau khi dịch vụ trợ năng đã được bật một lần.</string>
     <string name="a11y_keep_online_refused">Android đã từ chối cấp quyền. Trên điện thoại Xiaomi, hãy bật \"Gỡ lỗi USB (Cài đặt bảo mật)\" trong Tùy chọn nhà phát triển rồi thử lại. Bạn vẫn có thể sửa thủ công.</string>
-    <string name="a11y_keep_online_revoke_pending">Đang chờ thu hồi: quyền vẫn được giữ cho đến lần Shizuku kết nối tiếp theo, khi đó quyền sẽ bị thu hồi, hoặc cho đến khi Minis bị gỡ cài đặt. Minis đã ngừng sử dụng quyền này.</string>
+    <string name="a11y_keep_online_revoke_pending">Đang chờ thu hồi: quyền vẫn được giữ cho đến lần Shizuku kết nối tiếp theo, khi đó quyền sẽ bị thu hồi, hoặc cho đến khi Minis Retry bị gỡ cài đặt. Minis Retry đã ngừng sử dụng quyền này.</string>
     <string name="a11y_keep_online_channel">Khôi phục trợ năng</string>
-    <string name="a11y_keep_online_restored">Trợ năng của Minis đã được tự động khôi phục.</string>
+    <string name="a11y_keep_online_restored">Trợ năng của Minis Retry đã được tự động khôi phục.</string>
     <string name="a11y_keep_online_failed">Khôi phục trợ năng không thành công</string>
-    <string name="a11y_keep_online_restored_body">Dịch vụ trợ năng của Minis đã bị gỡ hoặc bị dừng và hiện đã kết nối lại. Nhấn để xem.</string>
+    <string name="a11y_keep_online_restored_body">Dịch vụ trợ năng của Minis Retry đã bị gỡ hoặc bị dừng và hiện đã kết nối lại. Nhấn để xem.</string>
     <string name="a11y_keep_online_failed_body">Nhấn để tự sửa.</string>
     <string name="a11y_keep_online_stopped">Đã dừng tự động khôi phục</string>
     <string name="a11y_keep_online_action_view">Xem</string>
     <string name="a11y_keep_online_action_stop">Dừng tự động khôi phục</string>
-    <string name="bg_service_notification_title">Tác nhân Minis đang hoạt động</string>
+    <string name="bg_service_notification_title">Tác nhân Minis Retry đang hoạt động</string>
     <string name="bg_service_notification_text">%1$s | %2$s | %3$s</string>
     <string name="bg_service_notification_text_running">%1$s | %2$s</string>
     <!-- Shown on the ongoing notification / Live Update chip once the agent
@@ -418,7 +418,7 @@
     <string name="settings_section_logs">Nhật ký</string>
     <string name="settings_logs_subtitle">Xem và xuất nhật ký ứng dụng</string>
     <string name="settings_section_about">Giới thiệu</string>
-    <string name="settings_about_minis">Giới thiệu về Minis</string>
+    <string name="settings_about_minis">Giới thiệu về Minis Retry</string>
     <string name="settings_about_subtitle">Phiên bản và thông tin dự án</string>
     <string name="settings_privacy_policy">Chính sách quyền riêng tư</string>
     <string name="settings_feedback">Phản hồi</string>
@@ -2161,30 +2161,30 @@
     <string name="system_permissions_title">Quyền hệ thống</string>
     <string name="system_permissions_subtitle">Các quyền cấp hệ điều hành được cấp trong Cài đặt hệ thống</string>
     <string name="system_permissions_section_a11y">Trợ năng</string>
-    <string name="system_permissions_a11y_row">Dịch vụ trợ năng Minis</string>
+    <string name="system_permissions_a11y_row">Dịch vụ trợ năng Minis Retry</string>
     <string name="system_permissions_a11y_enabled">Đã bật — android-a11y-cli đã sẵn sàng</string>
     <string name="system_permissions_a11y_disabled">Đã tắt — nhấn để bật trong Cài đặt hệ thống</string>
-    <string name="system_permissions_a11y_footer">Cần cho android-a11y-cli để đọc cây giao diện, thực hiện cử chỉ và theo dõi sự kiện. Nếu không có quyền này, tác nhân không thể điều khiển các ứng dụng khác. Hãy bật công tắc bên dưới Minis ở màn hình tiếp theo.</string>
+    <string name="system_permissions_a11y_footer">Cần cho android-a11y-cli để đọc cây giao diện, thực hiện cử chỉ và theo dõi sự kiện. Nếu không có quyền này, tác nhân không thể điều khiển các ứng dụng khác. Hãy bật công tắc bên dưới Minis Retry ở màn hình tiếp theo.</string>
     <string name="system_permissions_a11y_oem_header">Dịch vụ liên tục bị dừng?</string>
     <string name="system_permissions_a11y_oem_footer">%1$s có thể hiển thị \"dịch vụ này đã gặp lỗi\" và dừng dịch vụ trợ năng trong nền. Hãy thêm vào danh sách cho phép tự khởi động và gỡ hạn chế pin để dịch vụ luôn được kết nối.</string>
     <string name="system_permissions_a11y_oem_autostart">Thêm vào danh sách cho phép tự khởi động</string>
-    <string name="system_permissions_a11y_oem_autostart_sub">Mở trình quản lý tự khởi động và bật Minis</string>
+    <string name="system_permissions_a11y_oem_autostart_sub">Mở trình quản lý tự khởi động và bật Minis Retry</string>
     <string name="system_permissions_a11y_oem_battery">Gỡ hạn chế chạy nền / pin</string>
     <string name="system_permissions_a11y_oem_battery_sub">Đặt mức sử dụng pin thành \"Không hạn chế\"</string>
     <string name="system_permissions_a11y_restricted_header">Công tắc bị làm mờ? (\"Cài đặt bị hạn chế\")</string>
-    <string name="system_permissions_a11y_restricted_footer">Android chặn công tắc trợ năng đối với các ứng dụng được cài từ tệp APK đã tải xuống. Đây là chính sách bảo mật của hệ điều hành, không phải lỗi của Minis — bản cài đặt của bạn không có vấn đề gì. Việc cho phép cài đặt bị hạn chế chỉ kích hoạt lại công tắc; tự nó không cấp quyền gì, và bạn vẫn là người quyết định có bật dịch vụ hay không.</string>
+    <string name="system_permissions_a11y_restricted_footer">Android chặn công tắc trợ năng đối với các ứng dụng được cài từ tệp APK đã tải xuống. Đây là chính sách bảo mật của hệ điều hành, không phải lỗi của Minis Retry — bản cài đặt của bạn không có vấn đề gì. Việc cho phép cài đặt bị hạn chế chỉ kích hoạt lại công tắc; tự nó không cấp quyền gì, và bạn vẫn là người quyết định có bật dịch vụ hay không.</string>
     <string name="system_permissions_a11y_restricted_manual">Cho phép cài đặt bị hạn chế</string>
-    <string name="system_permissions_a11y_restricted_manual_steps">Trước tiên hãy thử bật Minis trong mục Trợ năng. Nếu Android chặn, hãy tìm \"Cho phép cài đặt bị hạn chế\" trên lời nhắc đó. Nếu không, hãy tìm mục này trên trang thông tin của ứng dụng: nó có thể nằm trong menu ⋮ hoặc ở phía dưới trang.</string>
+    <string name="system_permissions_a11y_restricted_manual_steps">Trước tiên hãy thử bật Minis Retry trong mục Trợ năng. Nếu Android chặn, hãy tìm \"Cho phép cài đặt bị hạn chế\" trên lời nhắc đó. Nếu không, hãy tìm mục này trên trang thông tin của ứng dụng: nó có thể nằm trong menu ⋮ hoặc ở phía dưới trang.</string>
     <string name="system_permissions_a11y_restricted_manual_open">Mở trang thông tin của ứng dụng này</string>
     <string name="system_permissions_a11y_restricted_shizuku">Cho phép cài đặt bị hạn chế qua Shizuku</string>
-    <string name="system_permissions_a11y_restricted_shizuku_sub">Một lần nhấn — xóa cờ mà không cần rời Minis</string>
+    <string name="system_permissions_a11y_restricted_shizuku_sub">Một lần nhấn — xóa cờ mà không cần rời Minis Retry</string>
     <string name="system_permissions_a11y_restricted_working">Đang cho phép…</string>
     <string name="system_permissions_a11y_restricted_failed">Không thành công — hãy làm theo các bước thủ công bên dưới</string>
-    <string name="system_permissions_a11y_restricted_possible">Nếu công tắc Minis bị làm mờ, có thể Android đang chặn vì bản này được cài từ tệp APK đã tải xuống. Nếu vẫn bật được công tắc, bạn có thể bỏ qua thông báo này.</string>
-    <string name="system_permissions_a11y_restricted_already">Đã cho phép rồi? Hãy bật Minis trong Cài đặt → Trợ năng. Thông báo này sẽ biến mất khi dịch vụ được bật.</string>
-    <string name="a11y_service_label">Trợ năng Minis</string>
-    <string name="a11y_service_description">Cho phép Minis đọc cấu trúc giao diện trên màn hình, thực hiện thao tác nhấn và cử chỉ, đồng thời nhận sự kiện hệ thống thay cho các tác nhân gọi android-a11y-cli.</string>
-    <string name="a11y_service_summary">Nền tảng tự động hóa tầng giao diện cho Minis</string>
+    <string name="system_permissions_a11y_restricted_possible">Nếu công tắc Minis Retry bị làm mờ, có thể Android đang chặn vì bản này được cài từ tệp APK đã tải xuống. Nếu vẫn bật được công tắc, bạn có thể bỏ qua thông báo này.</string>
+    <string name="system_permissions_a11y_restricted_already">Đã cho phép rồi? Hãy bật Minis Retry trong Cài đặt → Trợ năng. Thông báo này sẽ biến mất khi dịch vụ được bật.</string>
+    <string name="a11y_service_label">Trợ năng Minis Retry</string>
+    <string name="a11y_service_description">Cho phép Minis Retry đọc cấu trúc giao diện trên màn hình, thực hiện thao tác nhấn và cử chỉ, đồng thời nhận sự kiện hệ thống thay cho các tác nhân gọi android-a11y-cli.</string>
+    <string name="a11y_service_summary">Nền tảng tự động hóa tầng giao diện cho Minis Retry</string>
     <string name="back">Quay lại</string>
 
     <!-- Welcome / onboarding (T332) -->
@@ -2202,7 +2202,7 @@
     <string name="sessionlist_welcome_step_done">Xong</string>
 
     <!-- T-pwa-1: WebApp shortcut foundation (renamed from PWA) -->
-    <string name="webapp_activity_label">Minis WebApp</string>
+    <string name="webapp_activity_label">Minis Retry WebApp</string>
     <string name="webapp_source_missing">Tệp nguồn không còn tồn tại.</string>
     <string name="webapp_external_nav_blocked">Đã chặn điều hướng ra bên ngoài.</string>
     <string name="webapp_pin_unsupported">Trình khởi chạy này không hỗ trợ ghim lối tắt.</string>
@@ -2219,7 +2219,7 @@
     <string name="attachment_file_missing">Tệp này không còn tồn tại.</string>
     <string name="attachment_image_original_missing">Bản gốc không còn nữa. Đây là bản thu nhỏ đã gửi cho mô hình.</string>
     <string name="webapp_source_missing_body">Tệp của lối tắt này đã bị di chuyển hoặc xóa.</string>
-    <string name="webapp_open_in_minis">Mở trong Minis</string>
+    <string name="webapp_open_in_minis">Mở trong Minis Retry</string>
     <!-- T-pwa-preview-polish: floating toolbar -->
     <string name="webapp_action_close">Đóng</string>
     <string name="webapp_action_fullscreen">Vào chế độ toàn màn hình</string>

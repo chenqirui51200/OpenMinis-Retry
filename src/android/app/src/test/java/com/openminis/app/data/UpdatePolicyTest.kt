@@ -29,10 +29,10 @@ class UpdatePolicyTest {
 
     @Test
     fun `build numbers come from the APK file name`() {
-        assertEquals(31, UpdatePolicy.buildFromApkName("MinisApp-1.16-beta.3-build31-arm64-v8a.apk"))
-        assertEquals(32, UpdatePolicy.buildFromApkName("MinisApp-1.16-build32-arm64-v8a.apk"))
-        assertNull(UpdatePolicy.buildFromApkName("MinisApp-1.14-arm64-v8a.apk"))
-        assertNull(UpdatePolicy.buildFromApkName("MinisApp-1.16-buildX-arm64-v8a.apk"))
+        assertEquals(31, UpdatePolicy.buildFromApkName("Minis-Retry-1.16-beta.3-build31-arm64-v8a.apk"))
+        assertEquals(32, UpdatePolicy.buildFromApkName("Minis-Retry-1.16-build32-arm64-v8a.apk"))
+        assertNull(UpdatePolicy.buildFromApkName("Minis-Retry-1.14-arm64-v8a.apk"))
+        assertNull(UpdatePolicy.buildFromApkName("Minis-Retry-1.16-buildX-arm64-v8a.apk"))
     }
 
     @Test
@@ -48,17 +48,17 @@ class UpdatePolicyTest {
 
     @Test
     fun `the APK follows the device ABIs, best first, never a foreign ABI`() {
-        val assets = listOf(a("MinisApp-1.16-build32-armeabi-v7a.apk"), a("MinisApp-1.16-build32-arm64-v8a.apk"), a("latest.json"))
-        assertEquals("MinisApp-1.16-build32-arm64-v8a.apk", UpdatePolicy.chooseApk(assets, listOf("arm64-v8a", "armeabi-v7a"))!!.name)
-        assertEquals("MinisApp-1.16-build32-armeabi-v7a.apk", UpdatePolicy.chooseApk(assets, listOf("armeabi-v7a"))!!.name)
+        val assets = listOf(a("Minis-Retry-1.16-build32-armeabi-v7a.apk"), a("Minis-Retry-1.16-build32-arm64-v8a.apk"), a("latest.json"))
+        assertEquals("Minis-Retry-1.16-build32-arm64-v8a.apk", UpdatePolicy.chooseApk(assets, listOf("arm64-v8a", "armeabi-v7a"))!!.name)
+        assertEquals("Minis-Retry-1.16-build32-armeabi-v7a.apk", UpdatePolicy.chooseApk(assets, listOf("armeabi-v7a"))!!.name)
         assertNull(UpdatePolicy.chooseApk(assets, listOf("x86_64")))
-        // A universal APK names no ABI.
-        assertEquals("MinisApp-1.16-build32.apk", UpdatePolicy.chooseApk(listOf(a("MinisApp-1.16-build32.apk")), listOf("x86_64"))!!.name)
+        // A nameless or universal artifact must not be offered as an install candidate.
+        assertNull(UpdatePolicy.chooseApk(listOf(a("Minis-Retry-1.16-build32.apk")), listOf("x86_64")))
     }
 
     // ── Channels ────────────────────────────────────────────────────────────
 
-    private fun r(tag: String, pre: Boolean = false, apk: String? = "MinisApp-$tag-arm64-v8a.apk", draft: Boolean = false) =
+    private fun r(tag: String, pre: Boolean = false, apk: String? = "Minis-Retry-$tag-arm64-v8a.apk", draft: Boolean = false) =
         UpdatePolicy.Release(tag, "Android $tag", pre, draft, "notes $tag", listOfNotNull(apk?.let { a(it) }))
 
     @Test
@@ -81,9 +81,9 @@ class UpdatePolicyTest {
 
     @Test
     fun `versionCode decides, history without a build only counts on stable by name`() {
-        val history = cand("1.14", "MinisApp-1.14-arm64-v8a.apk")
-        val beta31 = cand("0-beta-build31", "MinisApp-1.16-beta.3-build31-arm64-v8a.apk", pre = true)
-        val stable32 = cand("1.16", "MinisApp-1.16-build32-arm64-v8a.apk")
+        val history = cand("1.14", "Minis-Retry-1.14-arm64-v8a.apk")
+        val beta31 = cand("0-beta-build31", "Minis-Retry-1.16-beta.3-build31-arm64-v8a.apk", pre = true)
+        val stable32 = cand("1.16", "Minis-Retry-1.16-build32-arm64-v8a.apk")
         assertEquals(31, beta31.versionCode)
         assertEquals("the display name comes from the APK, not the tag", "1.16-beta.3", beta31.versionName)
         assertNull(history.versionCode)
@@ -93,7 +93,7 @@ class UpdatePolicyTest {
         assertEquals(stable32, UpdatePolicy.pickUpdate(listOf(history, beta31, stable32), Channel.BETA, "1.15", 29))
         assertEquals(beta31, UpdatePolicy.pickUpdate(listOf(history, beta31), Channel.BETA, "1.15", 29))
         // A newer-by-name release without a build: stable only.
-        val history16 = cand("1.16", "MinisApp-1.16-arm64-v8a.apk")
+        val history16 = cand("1.16", "Minis-Retry-1.16-arm64-v8a.apk")
         assertEquals(history16, UpdatePolicy.pickUpdate(listOf(history16), Channel.STABLE, "1.15", 29))
         assertNull(UpdatePolicy.pickUpdate(listOf(history16), Channel.BETA, "1.15", 29))
         // Up to date.
@@ -102,16 +102,16 @@ class UpdatePolicyTest {
         assertEquals(stable32, UpdatePolicy.pickUpdate(listOf(history, stable32), Channel.STABLE, "1.16-beta.3", 31))
         assertNull(UpdatePolicy.pickUpdate(listOf(history), Channel.STABLE, "1.16-beta.3", 31))
         // A stable hotfix with a higher build beats an older beta for beta users.
-        val beta33 = cand("0-beta-build33", "MinisApp-1.17-beta.1-build33-arm64-v8a.apk", pre = true)
-        val stable34 = cand("1.16.1", "MinisApp-1.16.1-build34-arm64-v8a.apk")
+        val beta33 = cand("0-beta-build33", "Minis-Retry-1.17-beta.1-build33-arm64-v8a.apk", pre = true)
+        val stable34 = cand("1.16.1", "Minis-Retry-1.16.1-build34-arm64-v8a.apk")
         assertEquals(stable34, UpdatePolicy.pickUpdate(listOf(beta33, stable34), Channel.BETA, "1.16", 32))
     }
 
     @Test
     fun `beta names and builds parse from the APK name`() {
-        assertEquals("1.16-beta.3", UpdatePolicy.versionFromApkName("MinisApp-1.16-beta.3-build31-arm64-v8a.apk"))
-        assertEquals("1.16", UpdatePolicy.versionFromApkName("MinisApp-1.16-build32-arm64-v8a.apk"))
-        assertNull(UpdatePolicy.versionFromApkName("MinisApp-1.14-arm64-v8a.apk"))
+        assertEquals("1.16-beta.3", UpdatePolicy.versionFromApkName("Minis-Retry-1.16-beta.3-build31-arm64-v8a.apk"))
+        assertEquals("1.16", UpdatePolicy.versionFromApkName("Minis-Retry-1.16-build32-arm64-v8a.apk"))
+        assertNull(UpdatePolicy.versionFromApkName("Minis-Retry-1.14-arm64-v8a.apk"))
         assertTrue(UpdatePolicy.isBetaTag("0-beta-build31"))
         assertFalse(UpdatePolicy.isBetaTag("1.16"))
     }
@@ -119,16 +119,16 @@ class UpdatePolicyTest {
     @Test
     fun `the file name is the protocol - version, build and ABI`() {
         val p = UpdatePolicy::parseApkName
-        assertEquals(UpdatePolicy.ApkName("1.16", 32, "arm64-v8a"), p("MinisApp-1.16-build32-arm64-v8a.apk"))
-        assertEquals(UpdatePolicy.ApkName("1.16-beta.3", 31, "arm64-v8a"), p("MinisApp-1.16-beta.3-build31-arm64-v8a.apk"))
-        assertEquals(UpdatePolicy.ApkName("1.16.1", 40, "armeabi-v7a"), p("MinisApp-1.16.1-build40-armeabi-v7a.apk"))
-        assertEquals(UpdatePolicy.ApkName("1.16", 32, "x86_64"), p("MinisApp-1.16-build32-x86_64.apk"))
+        assertEquals(UpdatePolicy.ApkName("1.16", 32, "arm64-v8a"), p("Minis-Retry-1.16-build32-arm64-v8a.apk"))
+        assertEquals(UpdatePolicy.ApkName("1.16-beta.3", 31, "arm64-v8a"), p("Minis-Retry-1.16-beta.3-build31-arm64-v8a.apk"))
+        assertEquals(UpdatePolicy.ApkName("1.16.1", 40, "armeabi-v7a"), p("Minis-Retry-1.16.1-build40-armeabi-v7a.apk"))
+        assertEquals(UpdatePolicy.ApkName("1.16", 32, "x86_64"), p("Minis-Retry-1.16-build32-x86_64.apk"))
         // The pre-build history is outside the protocol.
-        assertNull(p("MinisApp-1.14-arm64-v8a.apk"))
-        assertNull(p("MinisApp-0.22-preview-arm64-v8a.apk"))
+        assertNull(p("Minis-Retry-1.14-arm64-v8a.apk"))
+        assertNull(p("Minis-Retry-0.22-preview-arm64-v8a.apk"))
         // Malformed.
-        for (bad in listOf("MinisApp-1.16-buildX-arm64-v8a.apk", "MinisApp--build32-arm64-v8a.apk", "MinisApp-1.16-build32-.apk",
-            "Other-1.16-build32-arm64-v8a.apk", "MinisApp-1.16-build32-arm64-v8a.zip", "MinisApp-1.16-build-arm64-v8a.apk", "")) {
+        for (bad in listOf("Minis-Retry-1.16-buildX-arm64-v8a.apk", "Minis-Retry--build32-arm64-v8a.apk", "Minis-Retry-1.16-build32-.apk",
+            "Other-1.16-build32-arm64-v8a.apk", "Minis-Retry-1.16-build32-arm64-v8a.zip", "Minis-Retry-1.16-build-arm64-v8a.apk", "")) {
             assertNull(bad, p(bad))
         }
     }
@@ -158,8 +158,42 @@ class UpdatePolicyTest {
 
     @Test
     fun `a build-numbered APK beats a legacy one for the same ABI`() {
-        val assets = listOf(a("MinisApp-1.16-arm64-v8a.apk"), a("MinisApp-1.16-build32-arm64-v8a.apk"))
-        assertEquals("MinisApp-1.16-build32-arm64-v8a.apk", UpdatePolicy.chooseApk(assets, listOf("arm64-v8a"))!!.name)
+        val assets = listOf(a("Minis-Retry-1.16-arm64-v8a.apk"), a("Minis-Retry-1.16-build32-arm64-v8a.apk"))
+        assertEquals("Minis-Retry-1.16-build32-arm64-v8a.apk", UpdatePolicy.chooseApk(assets, listOf("arm64-v8a"))!!.name)
+    }
+
+    @Test
+    fun `Retry updater ignores foreign and demo APKs and picks highest build`() {
+        val assets = listOf(
+            a("MinisApp-1.17-build60-arm64-v8a.apk"),
+            a("demo.apk"),
+            a("Minis-Retry-1.16-retry.8-build54-arm64-v8a.apk"),
+            a("Minis-Retry-1.16-retry.8-build55-arm64-v8a.apk"),
+            a("Minis-Retry-1.16-retry.8-build55-x86_64.apk"),
+        )
+        assertEquals("Minis-Retry-1.16-retry.8-build55-arm64-v8a.apk",
+            UpdatePolicy.chooseApk(assets, listOf("arm64-v8a"))!!.name)
+        assertEquals("Minis-Retry-1.16-retry.8-build55-x86_64.apk",
+            UpdatePolicy.chooseApk(assets, listOf("x86_64"))!!.name)
+        assertNull(UpdatePolicy.chooseApk(assets, listOf("armeabi-v7a")))
+        assertNull(UpdatePolicy.chooseApk(assets.take(2), listOf("arm64-v8a")))
+        assertEquals(assets[3], UpdatePolicy.chooseApk(assets.reversed(), listOf("arm64-v8a")))
+    }
+
+    @Test fun retryRelease54() {
+        val abi = listOf("arm64-v8a")
+        val name = "Minis-Retry-1.16-retry.7-build54-arm64-v8a.apk"
+        val stable = r("v1.16-retry.7", apk = name)
+        val c = UpdatePolicy.toCandidate(UpdatePolicy.retryStable(stable)!!, abi)!!
+        assertEquals(54, c.versionCode)
+        assertTrue(UpdatePolicy.isNewer(c, Channel.STABLE, "1.16-retry.6", 53))
+        assertFalse(UpdatePolicy.isNewer(c, Channel.STABLE, "1.16-retry.7", 54))
+        for (bad in listOf("buildX", "build0", "build2147483648", "debug", "build54-demo")) {
+            assertNull(bad, UpdatePolicy.chooseApk(listOf(a(name.replace("build54", bad))), abi))
+        }
+        assertNull(UpdatePolicy.retryStable(stable.copy(prerelease = true)))
+        assertNull(UpdatePolicy.retryStable(stable.copy(draft = true)))
+        assertNull(UpdatePolicy.retryStable(stable.copy(tag = "v1.16-rc1")))
     }
 
     // ── Throttle ────────────────────────────────────────────────────────────

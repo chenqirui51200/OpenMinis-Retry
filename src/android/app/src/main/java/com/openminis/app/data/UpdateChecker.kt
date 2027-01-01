@@ -7,6 +7,7 @@ import android.os.Build
 import android.provider.Settings
 import androidx.core.content.FileProvider
 import com.openminis.app.BuildConfig
+import com.openminis.app.RetryProject
 import com.openminis.app.logging.AppLogger
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -25,9 +26,7 @@ import java.util.concurrent.TimeUnit
  * coordinates download → install. iOS has no equivalent (sideloading is not
  * permitted) so this is Android-only.
  *
- * [T-update-channels] One repo, [BuildConfig.RELEASE_REPO]; two channels:
- *  - stable: non-prerelease releases only (tags `X.Y`);
- *  - beta: everything, including the prereleases tagged `0-beta-build<N>`.
+ * Manual and automatic checks use the same Retry repository and stable releases only.
  * versionCode (the shared build counter, from the APK name's `-build<N>-` -
  * the file name is the protocol, there is no latest.json) decides what is
  * newer; see [UpdatePolicy] for every rule and
@@ -131,7 +130,7 @@ object UpdateChecker {
     }
 
     private fun runCheck(context: Context, reason: String): CheckResult {
-        val channel = UpdateStateStore.channel.value
+        val channel = UpdatePolicy.Channel.STABLE
         val localCode = BuildConfig.VERSION_CODE
         val localName = BuildConfig.VERSION_NAME
         val now = System.currentTimeMillis()
@@ -187,7 +186,7 @@ object UpdateChecker {
      * for a 304. A 404 is an empty list.
      */
     private fun fetchPage(page: Int, etag: String?): Pair<String?, List<UpdatePolicy.Release>>? {
-        val url = "https://api.github.com/repos/${BuildConfig.RELEASE_REPO}/releases?per_page=$PER_PAGE&page=$page"
+        val url = "${RetryProject.feed}?per_page=$PER_PAGE&page=$page"
         val b = Request.Builder()
             .url(url)
             .header("Accept", "application/vnd.github+json")
@@ -224,6 +223,7 @@ object UpdateChecker {
             for (j in 0 until (ja?.length() ?: 0)) {
                 val a = ja!!.optJSONObject(j) ?: continue
                 val url = a.optString("browser_download_url").ifEmpty { null } ?: continue
+                if (!url.startsWith("${RetryProject.releases}/download/")) continue
                 // GitHub reports "digest": "sha256:<hex>" for every asset; absent -> no check.
                 val sha = UpdatePolicy.parseDigest(a.optString("digest", "").ifEmpty { null })
                 assets += UpdatePolicy.Asset(a.optString("name"), url, a.optLong("size", 0), sha)
@@ -235,7 +235,8 @@ object UpdateChecker {
                 draft = r.optBoolean("draft", false),
                 body = r.optString("body", ""),
                 assets = assets,
-                htmlUrl = r.optString("html_url", ""),
+                htmlUrl = r.optString("html_url", "").takeIf { it.startsWith("${RetryProject.releases}/tag/") }
+                    ?: RetryProject.releases,
             )
         }
         return out
@@ -251,7 +252,7 @@ object UpdateChecker {
         localCode: Int,
     ): CheckResult {
         val abis = Build.SUPPORTED_ABIS.toList()
-        val eligible = releases.filter { UpdatePolicy.eligible(it, channel) }
+        val eligible = releases.mapNotNull(UpdatePolicy::retryStable)
         AppLogger.info(TAG, "[UpdateCheck] releases=${releases.size} eligible=${eligible.size} channel=${channel.id}")
         if (eligible.isEmpty()) {
             UpdateStateStore.markSuccess(context, now, etag, null, notModified = false)
@@ -288,7 +289,7 @@ object UpdateChecker {
     }
 
     /** Public so UI can deep-link users to manual download when GitHub is blocked. */
-    const val RELEASES_URL: String = "https://github.com/OpenMinis/OpenMinis/releases"
+    const val RELEASES_URL: String = RetryProject.releases
 
     /**
      * Stream the APK from [url] into `${cacheDir}/shared/minis-update.apk`,

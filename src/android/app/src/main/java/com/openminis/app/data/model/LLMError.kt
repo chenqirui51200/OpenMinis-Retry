@@ -13,7 +13,7 @@ sealed class LLMError(message: String, cause: Throwable? = null) : Exception(mes
      * parsing the code back out of prose is exactly how a Cloudflare 522 with
      * an HTML body stopped triggering group fallback.
      */
-    class ProviderError(val detail: String, val httpStatus: Int? = null) :
+    class ProviderError(val detail: String, val httpStatus: Int? = null, val retryAfterSec: Int? = null) :
         LLMError("Provider error: $detail")
     class DecodingError(cause: Throwable) : LLMError("Decoding error: ${cause.message}", cause)
     /**
@@ -69,7 +69,13 @@ sealed class LLMError(message: String, cause: Throwable? = null) : Exception(mes
      * try the next one" without also treating the user's own dead network as
      * a reason to switch models (a switch that could not possibly help).
      */
-    class TransientError(val detail: String, val httpStatus: Int? = null) :
+    class TransientError(
+        val detail: String,
+        val httpStatus: Int? = null,
+        val retryKind: RetryKind? = null,
+        val terminal: Boolean = false,
+        val retryAfterSec: Int? = null,
+    ) :
         LLMError("Transient error: $detail")
     /**
      * [T-android-tls-trust-error] The server's certificate was rejected

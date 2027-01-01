@@ -59,7 +59,7 @@ object UpdateStateStore {
 
     @Volatile private var prefs: SharedPreferences? = null
 
-    private val _channel = MutableStateFlow(Channel.parse(BuildConfig.UPDATE_CHANNEL))
+    private val _channel = MutableStateFlow(Channel.STABLE)
     val channel: StateFlow<Channel> = _channel.asStateFlow()
 
     private val _autoEnabled = MutableStateFlow(true)
@@ -76,9 +76,17 @@ object UpdateStateStore {
         synchronized(this) {
             if (prefs != null) return
             val p = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-            prefs = p
-            _channel.value = Channel.parse(p.getString(K_CHANNEL, BuildConfig.UPDATE_CHANNEL))
+            // Isolate ETags, skipped builds and cached URLs from prior upstream builds.
+            val source = com.openminis.app.RetryProject.cache
+            if (p.getString("releaseSource", null) != source || p.getString(K_CHANNEL, null) != Channel.STABLE.id) {
+                val edit = p.edit().putString("releaseSource", source).putString(K_CHANNEL, Channel.STABLE.id)
+                listOf(K_SUCCESS, K_ATTEMPT, K_CACHE_CHANNEL, K_CACHE_CODE, K_ETAG, K_SKIPPED, K_DOWNLOADED)
+                    .forEach { edit.remove(it) }
+                writeAvailable(edit, null)
+                edit.apply()
+            }
             _autoEnabled.value = p.getBoolean(K_AUTO, true)
+            prefs = p
             refreshBadge()
         }
     }
@@ -90,17 +98,10 @@ object UpdateStateStore {
 
     // ── Settings ────────────────────────────────────────────────────────────
 
-    /**
-     * Switch channel. The cached result belonged to the old channel: drop it,
-     * with the ETag and both throttle times, so the next check (immediate,
-     * see [UpdateAutoChecker.onChannelChanged]) is not held back by either.
-     */
+    /** Stable is the only channel shipped by Minis Retry, including config/restore. */
     fun setChannel(context: Context, ch: Channel) {
-        if (_channel.value == ch) return
-        p(context).edit().putString(K_CHANNEL, ch.id).apply()
-        _channel.value = ch
-        clearCache(context, "channel -> ${ch.id}", clearAttempt = true)
-        AppLogger.info(TAG, "[UpdateCheck] channel=${ch.id}")
+        require(ch == Channel.STABLE) { "Only stable releases are available" }
+        init(context)
     }
 
     /** Off hides the badge and stops requests; the cache stays. */

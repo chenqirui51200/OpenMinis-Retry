@@ -1,0 +1,9 @@
+<resources>
+    <string name="provider_auto_refresh_models">Automatically refresh model lists</string>
+    <string name="provider_auto_refresh_help">Applies to all providers. Turn off to prevent automatic refresh on startup, foreground return, adding providers and sign-in. Manual refresh is still available in provider details.</string>
+    <string name="provider_refresh_interval_title">Refresh interval</string>
+    <string name="provider_refresh_interval_min">%1$d min</string>
+    <string name="provider_refresh_interval_hour">%1$d h</string>
+    <string name="provider_refresh_minutes_field">Minutes (1–10080)</string>
+    <string name="provider_refresh_interval_help">Default: 6 hours. Checks while the app is open and catches up on return. Manual refresh remains available.</string>
+</resources>

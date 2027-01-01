@@ -1,0 +1,18 @@
+<resources>
+    <string name="rx_scope">策略适用范围</string>
+    <string name="rx_all">全部模型组一起设置</string>
+    <string name="rx_each">每个模型组单独设置</string>
+    <string name="rx_edit">当前编辑</string>
+    <string name="rx_default">全局默认 · 含直连模型</string>
+    <string name="rx_help">窗口和重试分别继承全局设置。切回统一模式不会删除分组设置。</string>
+    <string name="rx_window">动态历史窗口</string>
+    <string name="rx_retry">分类重试与回退策略</string>
+    <string name="rx_revert">已独立设置 · 点此恢复继承</string>
+    <string name="rx_follow">跟随全局 · 修改后独立生效</string>
+    <string name="rx_refresh">模型列表自动刷新与间隔</string>
+    <string name="rx_addons">Minis Retry 附加设置</string>
+    <string name="rx_backup">默认不选。窗口和重试包含全局值及分组设置。换机建议同时备份服务商。原版仅还原常规项目。</string>
+    <string name="rx_restore">仅覆盖勾选的项目。分组按 ID 或本次服务商合并结果匹配，无法匹配的组跳过。</string>
+    <string name="rx_invalid">无法读取或保存这项附加设置</string>
+    <string name="rx_skipped">%1$s：已跳过 %2$d 个未匹配或有冲突的组。</string>
+</resources>

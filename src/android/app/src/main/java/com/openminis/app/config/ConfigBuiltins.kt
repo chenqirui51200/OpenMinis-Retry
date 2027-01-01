@@ -328,17 +328,17 @@ internal object ConfigBuiltins {
     private fun registerUpdates(r: ConfigRegistry, context: Context) {
         val app = context.applicationContext
         val store = com.openminis.app.data.UpdateStateStore
-        val channels = com.openminis.app.data.UpdatePolicy.Channel.entries
+        val channels = listOf(com.openminis.app.data.UpdatePolicy.Channel.STABLE)
         r.register(
             ClosureField(
                 path = "updates.channel",
                 displayName = "Update channel",
-                description = "Which releases the in-app updater offers: stable (tested releases, recommended) or beta (earlier builds with new features; may be less stable). Switching back to stable keeps the installed beta until a newer stable release exists. Changing it only changes what is OFFERED - installing an update is always the user's own tap.",
+                description = "Minis Retry checks stable releases only. Installation always requires a user action.",
                 valueSchema = ConfigSchema.StrEnum(channels.map { it.id }),
-                // Sensitive: beta builds are less stable, and Settings asks before switching to them.
+                // Keep the existing confirmation policy for config writes.
                 risk = ConfigRisk.SENSITIVE,
                 revertable = true,
-                readable = ConfigReadable(ConfigValueFormatter.EnumLabels(mapOf("stable" to "Stable", "beta" to "Beta"))),
+                readable = ConfigReadable(ConfigValueFormatter.EnumLabels(mapOf("stable" to "Stable"))),
                 reader = {
                     store.init(app)
                     ConfigValue.Str(store.channel.value.id)

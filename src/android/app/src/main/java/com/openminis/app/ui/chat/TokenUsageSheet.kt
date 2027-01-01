@@ -14,6 +14,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -88,6 +89,24 @@ fun TokenUsageSheet(
                     maxOutput?.let { stringResource(R.string.token_usage_max_output) to formatTokens(it) },
                 ),
             )
+
+            val window by viewModel.lastWindow.collectAsState()
+            window?.let { w ->
+                StatSection(stringResource(R.string.rr_window_stats), listOf(
+                    stringResource(R.string.rr_window_goal) to w.keep.toString(),
+                    stringResource(R.string.rr_window_total) to w.total.toString(),
+                    stringResource(R.string.rr_window_retained) to w.retained.toString(),
+                    stringResource(if (w.summarized) R.string.r5_compressed else R.string.rr_window_quoted) to
+                        (if (w.issue == null || w.issue == QuotedHistory.Issue.SUMMARY) (w.total - w.keep).coerceAtLeast(0) else 0).toString(),
+                    stringResource(R.string.rr_window_estimate) to w.estimated.toString(),
+                    stringResource(R.string.rr_window_reported) to (w.reported?.toString() ?: "—"),
+                ))
+                w.issue?.let { issue ->
+                    Text(stringResource(issue.warningText()), color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
+                }
+            }
 
             thinking?.let { t ->
                 StatSection(
@@ -188,3 +207,19 @@ private fun formatTokens(n: Long): String = when {
 }
 
 private fun formatTokens(n: Int): String = formatTokens(n.toLong())
+
+private fun QuotedHistory.Issue.warningText(): Int = when (this) {
+    QuotedHistory.Issue.SUMMARY -> R.string.r5_fallback
+    QuotedHistory.Issue.AUDIO -> R.string.rr_window_audio
+    QuotedHistory.Issue.TOOL_PAIR -> R.string.rr_window_pair
+}
+
+@Composable
+internal fun WindowNotice(viewModel: ChatViewModel, host: androidx.compose.material3.SnackbarHostState) {
+    val report by viewModel.lastWindow.collectAsState()
+    val issue = report?.issue
+    val message = if (issue == null) null else stringResource(issue.warningText())
+    LaunchedEffect(viewModel, issue) {
+        if (message != null) host.showSnackbar(message)
+    }
+}

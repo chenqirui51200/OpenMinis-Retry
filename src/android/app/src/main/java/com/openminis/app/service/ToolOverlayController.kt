@@ -956,8 +956,9 @@ class ToolOverlayController(private val context: Context) {
             // its name instead of collapsing to a bare "执行完成" that says
             // nothing about WHICH task finished — unreadable once more than
             // one is on screen.
-            val identityName = SoulStore.cachedMetadata.value.name
-                .ifBlank { SoulMetadata.DEFAULT.name }
+            val identityName = com.openminis.app.RetryProject.identity(
+                SoulStore.cachedMetadata.value.name, SoulMetadata.DEFAULT.name, context.getString(R.string.app_name),
+            )
             val labelText: String? =
                 sessionTitle?.takeIf { it.isNotBlank() } ?: completionWord ?: identityName
             if (labelText != null) {

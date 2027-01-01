@@ -132,6 +132,16 @@ fun ProviderListScreen(
             }
         },
     ) {
+        val autoRefresh by providerRepository.modelListAutoRefresh.collectAsState()
+        SettingsSection(footer = stringResource(R.string.provider_auto_refresh_help)) {
+            SettingsSwitchRow(
+                title = stringResource(R.string.provider_auto_refresh_models),
+                checked = autoRefresh,
+                onCheckedChange = providerRepository::setModelListAutoRefresh,
+                showDivider = autoRefresh,
+            )
+            if (autoRefresh) ProviderRefreshIntervalRow(providerRepository)
+        }
         if (instances.isEmpty()) {
             Column(
                 modifier = Modifier

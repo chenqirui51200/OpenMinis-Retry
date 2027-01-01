@@ -34,6 +34,7 @@ import androidx.core.graphics.drawable.toBitmap
 import com.openminis.app.AppBuildInfo
 import com.openminis.app.BuildConfig
 import com.openminis.app.R
+import com.openminis.app.RetryProject
 import com.openminis.app.ui.components.openExternalUrl
 
 @Composable
@@ -100,7 +101,7 @@ fun AboutScreen(onBack: () -> Unit) {
                 )
             }
             Text(
-                stringResource(R.string.about_minis_tagline),
+                stringResource(R.string.about_minis_tagline) + "\n" + stringResource(R.string.r7_about),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
@@ -112,14 +113,18 @@ fun AboutScreen(onBack: () -> Unit) {
             SettingsRow(
                 icon = Icons.Outlined.Code,
                 iconColor = tileBlue,
-                title = stringResource(R.string.about_github_repository),
-                // Settings → ABOUT siblings (Privacy Policy / Submit GitHub
-                // Issues) all use openExternalUrl directly. The
-                // LocalInAppBrowserLauncher ambient defaults to a no-op when
-                // no InAppBrowserHost is in the tree above this screen — and
-                // nothing wraps Settings, so the row used to be a dead tap.
-                onClick = { openExternalUrl(context, "https://github.com/OpenMinis/OpenMinis") },
-                trailing = { ExternalLinkIcon() },
+                title = stringResource(R.string.retry_fork),
+                subtitle = BuildConfig.RELEASE_REPO,
+                onClick = { openExternalUrl(context, RetryProject.repo) },
+                trailing = { ExternalLinkIcon() }, showChevron = false,
+            )
+            SettingsRow(
+                icon = Icons.Outlined.Code,
+                iconColor = tileBlue,
+                title = stringResource(R.string.retry_upstream),
+                subtitle = RetryProject.upstream.removePrefix("https://github.com/"),
+                onClick = { openExternalUrl(context, RetryProject.upstream) },
+                trailing = { ExternalLinkIcon() }, showChevron = false,
                 showDivider = false,
             )
         }

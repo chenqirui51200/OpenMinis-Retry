@@ -6,6 +6,7 @@ import com.openminis.app.data.model.AgentToolDefinition
 import com.openminis.app.data.model.WireToolIdMap
 import com.openminis.app.data.model.logWireToolIds
 import com.openminis.app.data.model.LLMError
+import com.openminis.app.data.model.RetryKind
 import com.openminis.app.data.model.LLMMessage
 import com.openminis.app.data.model.LLMModel
 import com.openminis.app.data.model.LLMResponse
@@ -32,6 +33,7 @@ import org.json.JSONObject
 import java.io.BufferedReader
 import java.io.InputStreamReader
 import java.util.concurrent.TimeUnit
+import com.openminis.app.provider.ModelStreamError
 import com.openminis.app.provider.failOnSilentEmptyCompletion
 import com.openminis.app.provider.thinking.ThinkingRuleResolver
 
@@ -262,6 +264,7 @@ class AnthropicProvider internal constructor(
                 )
                 throw LLMError.TransientError(
                     "The response ended in the middle of a tool call ($name): the server did not finish sending it.",
+                    retryKind = RetryKind.STREAM,
                 )
             }
             salvaged = "closed@$at"
@@ -276,11 +279,12 @@ class AnthropicProvider internal constructor(
             var line: String?
             while (reader.readLine().also { line = it } != null) {
                 val l = line ?: continue
-                if (!l.startsWith("data: ")) continue
-                val payload = l.removePrefix("data: ")
+                if (!l.startsWith("data:")) continue
+                val payload = l.removePrefix("data:").trimStart()
                 if (payload == "[DONE]") { sawDone = true; break }
 
                 val event = try { JSONObject(payload) } catch (_: Exception) { continue }
+                if (ModelStreamError.failed(event)) throw ModelStreamError.from(event)
                 // [T-android-vm-store-leak] Gated on DEBUG. This dumps the ENTIRE
                 // raw SSE payload for every event — ~8.5k lines and 1.4 MB in a
                 // 3-hour device log, 20% of the whole file. The `$payload`
@@ -393,28 +397,7 @@ class AnthropicProvider internal constructor(
                     // other stream failure (`cancel("Stream error", mapError(e))`),
                     // which is what carries the error to the fallback logic.
                     "error" -> {
-                        val err = event.optJSONObject("error")
-                        val errType = err?.safeOptString("type", "") ?: "error"
-                        val errMessage = err?.safeOptString("message", "") ?: payload.take(500)
-                        android.util.Log.w(
-                            "AnthropicProvider",
-                            "SSE error frame mid-stream: type=$errType message=${errMessage.take(200)}",
-                        )
-                        // Map the documented error `type` onto the same LLMError
-                        // shapes mapHttpError produces for the equivalent HTTP
-                        // status, so downstream classification (isFallbackable /
-                        // isHttpServerError) behaves identically whether the
-                        // failure arrived as a status code or as a frame.
-                        throw when (errType) {
-                            "overloaded_error" ->
-                                LLMError.TransientError("[$errType] $errMessage", httpStatus = 529)
-                            "api_error" ->
-                                LLMError.TransientError("[$errType] $errMessage", httpStatus = 500)
-                            "rate_limit_error" -> LLMError.RateLimited(detail = com.openminis.app.data.model.RateLimitText.summarize(errMessage))
-                            "authentication_error", "permission_error" ->
-                                LLMError.InvalidApiKey("[$errType] $errMessage")
-                            else -> LLMError.ProviderError("[$errType] $errMessage")
-                        }
+                        throw ModelStreamError.from(event)
                     }
                 }
             }
@@ -1414,6 +1397,7 @@ class AnthropicProvider internal constructor(
 
     /** [retryAfter]: the response's Retry-After header, for a 429 (FIX-261029-08). */
     private fun mapHttpError(statusCode: Int, body: String, retryAfter: String? = null): LLMError {
+        com.openminis.app.data.model.GatewayLimit.http(statusCode, body, retryAfter)?.let { return it }
         if (statusCode == 401 || statusCode == 403) return LLMError.InvalidApiKey()
         if (statusCode == 429) return LLMError.RateLimited.fromResponse(retryAfter, body)
 

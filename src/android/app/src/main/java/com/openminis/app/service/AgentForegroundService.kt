@@ -293,7 +293,7 @@ class AgentForegroundService : Service() {
     /** [FIX-261114-36] A notification that needs nothing but the channel. */
     private fun minimalNotification(): Notification =
         androidx.core.app.NotificationCompat.Builder(this, CHANNEL_ID)
-            .setContentTitle("Minis")
+            .setContentTitle(getString(R.string.app_name))
             .setSmallIcon(android.R.drawable.stat_sys_warning)
             .setOngoing(false)
             .build()
@@ -1642,7 +1642,9 @@ class AgentForegroundService : Service() {
             hasScheduledHold = SessionActivityTracker.scheduledSessions.value.isNotEmpty(),
         )
         val smallIcon = notificationSmallIconFor(phase, toolName, waitHasClock = scheduledWait?.nextRunMs != null)
-        val soulName = SoulStore.cachedMetadata.value.name.ifBlank { SoulMetadata.DEFAULT.name }
+        val soulName = com.openminis.app.RetryProject.identity(
+                SoulStore.cachedMetadata.value.name, SoulMetadata.DEFAULT.name, getString(R.string.app_name),
+            )
         val titleText = when (phase) {
             AgentPhase.COMPLETED -> getString(R.string.bg_service_notification_title_completed)
             AgentPhase.TOOL -> toolRowTitle(toolName!!, toolTitle)
