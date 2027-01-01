@@ -31,7 +31,9 @@ cd src/android
 
 产物目录：`src/android/app/build/outputs/apk/github/release/`。标准构建未提供签名配置时会回退到 debug 签名；不可将该默认产物直接作为长期分发包。使用自己的签名并妥善备份。切勿提交密钥、口令或机器配置。
 
-## 本次本地候选包的构建差异
+## 首次公开发行包与标准构建的差异
+
+本次沿用此前 Retry 测试版本的本地签名证书，并非 OpenMinis 官方签名。证书 SHA-256：`ea10dbd4f190a5c77ebc1bd2ce71b8783a5feae41307dfe685ee83736263d202`。见[组件来源、构建差异和核验说明](DISTRIBUTION.md)。
 
 本次 ARM64 设备构建使用 GitHub Release 变体，保留 Kotlin、Java、Manifest 与资源源码。为适配手机环境，隔离目录未运行 R8 或 NDK 编译：从本地上游 1.16（build 49）APK 复用沙箱及预编译的 ARM64 原生组件，通过项目的 `deps/rclone-mobile/gomobile` API 和 `gobind` 生成 Java 桥，使用本地 VAD AAR；只运行定向 JVM 测试。标准工程保留原版 CMake、rclone、VAD 和测试依赖，不会自动使用这些替换。分发者应核实所用二进制与源代码的对应关系。版本一致不代表二进制逐字相同。
 

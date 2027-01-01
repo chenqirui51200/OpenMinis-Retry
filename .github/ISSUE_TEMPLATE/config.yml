@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: 私密报告安全问题
+    url: https://github.com/chenqirui51200/OpenMinis-Retry/security/advisories/new
+    about: 涉及安全或隐私时请勿在公开 Issue 中披露细节。

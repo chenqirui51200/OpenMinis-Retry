@@ -1,45 +1,24 @@
 ---
-name: 🐛 Bug Report
-about: Report a bug or unexpected behavior in Minis
+name: 报告问题 · Bug report
+about: 反馈 Minis Retry 的异常行为、安装或兼容性问题
 title: "[Bug] "
-labels: ["bug", "triage"]
+labels: bug
 ---
 
-## 📝 Problem Summary / 问题描述
+<!-- 这是公开页面。请将密钥、网址中的参数、账号、个人信息和聊天内容从日志及截图中移除。 -->
 
-<!-- A clear and concise description of the bug. 简要描述遇到的问题。-->
+### 发生了什么？预期是什么？
 
+### 设备与应用
 
-## 📱 Basic Information / 基本信息
+- Minis Retry 版本和构建号：
+- Android 版本、机型及架构：
+- 模型接口协议（如相关）：
+- 全局或按组设置、规则及间隔（如相关）：
 
-| Field | Value |
-|-------|-------|
-| Platform / 平台 | <!-- iOS / Android --> |
-| OS Version / 系统版本 | <!-- e.g. iOS 18.4.1 / Android 15 --> |
-| Minis Version / 应用版本 | <!-- e.g. 1.2.3 (build 456) --> |
-| Device Model / 设备型号 | <!-- e.g. iPhone 16 Pro / Pixel 9 --> |
+### 复现步骤
 
-## 🔁 Steps to Reproduce / 重现步骤
+1.
+2.
 
-<!-- Optional. 可选。-->
-
-1. 
-2. 
-3. 
-
-## ❌ Error Details / 错误信息
-
-<!-- Optional. Paste error messages or attach screenshots. 可选，粘贴错误信息或附上截图。-->
-
-```
-paste error here
-```
-
-## ✅ Expected Behavior / 预期结果
-
-<!-- Optional. What did you expect to happen? 可选，你期望发生什么？-->
-
-
-## 🗂️ Additional Information / 其他辅助信息
-
-<!-- Optional. Crash logs, diagnostic reports, screen recordings, etc. 可选，闪退日志、诊断报告、录屏等。-->
+### 脱敏错误码、截图或最小示例

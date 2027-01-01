@@ -1,48 +1,16 @@
-# Contributing
+# 参与 Minis Retry
 
-Thanks for your interest in Minis.
+欢迎提交问题、文档和小范围的 Android 改动。这里由社区独立维护，原版镜像的[贡献规则](https://github.com/OpenMinis/OpenMinis/blob/1.16/CONTRIBUTING.md)不适用于本仓库。
 
-## We do not accept pull requests
+## 提建议或报告问题
 
-This repository is a **mirror**. Development happens in a private tree and is
-published here on each release, so a pull request opened against this
-repository has nowhere to land — merging it would be overwritten by the next
-sync, and we cannot merge it upstream either.
+先搜索 [Issues](https://github.com/chenqirui51200/OpenMinis-Retry/issues)。提交时说明版本与构建号、设备、复现步骤、预期和实际结果。涉及重试时，说明模型协议、使用全局还是按组规则、错误码和实际重试次数。请使用虚构请求和脱敏日志。安全问题见 [SECURITY.md](SECURITY.md)。
 
-Please do not spend your time preparing one. If you have already opened a PR,
-we will close it with a pointer back to this document; that is not a judgement
-on the work.
+## 提交代码（Pull Request）
 
-## What we do want
+1. 涉及新功能、数据迁移或默认行为的变更，先开 Issue 讨论。请勿直接提交大范围格式化、安装包、密钥或本机配置。
+2. 基于本仓库的 `main` 创建分支，只改与问题有关的文件。请保留原作者署名及第三方许可。
+3. 参考 [RETRY.md](RETRY.md) 准备 Android 工程。逻辑改动请配回归测试，UI 改动请提供脱敏截图。说明运行了哪些检查、有哪些未测项。
+4. 向本仓库的 `main` 发起 PR，描述变更和影响范围，关联相关 Issue。PR 需要维护者审阅，不会自动发布。
 
-Everything else. The product is shaped by what people report:
-
-- **[Open an issue](https://github.com/OpenMinis/OpenMinis/issues)** — bugs,
-  crashes, papercuts, feature requests, questions about behaviour. A clear
-  report is worth more to us than a patch, because it tells us what to build.
-- **Share what you have built** — real workflows and use cases go in
-  **[AwesomeMinis](https://github.com/OpenMinis/AwesomeMinis)**, which does
-  take contributions.
-- **Write a skill** — **[MinisSkills](https://github.com/OpenMinis/MinisSkills)**
-  also takes contributions, and skills are how most people extend Minis
-  without touching the app at all.
-- **Talk to us** — the [Telegram group](https://t.me/+2NzhOJuzRyI1YmM1) is
-  where most day-to-day discussion happens.
-
-## Filing a good issue
-
-The more of this you can give us, the faster it gets fixed:
-
-- Platform and version (Settings → About shows both)
-- What you expected, what happened instead
-- Steps to reproduce, or the prompt that triggered it
-- Which model / provider was selected, if relevant
-- Logs, if the app produced any (Settings → Logs)
-
-## Using the source
-
-The code is GPLv3. You are free to fork it, modify it and run your own build —
-see [BUILDING.md](BUILDING.md). The licence obliges you to publish the source
-of anything you distribute, and to keep it under GPLv3.
-
-We simply do not merge changes back through this repository.
+提交前请确认有权按本项目的 [GPLv3](LICENSE) 许可提供相应贡献。

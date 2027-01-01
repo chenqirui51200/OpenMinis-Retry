@@ -1,28 +1,45 @@
-# Minis Retry · Android
+# Minis Retry
 
-[下载 Android 版](https://github.com/chenqirui51200/OpenMinis-Retry/releases) · [反馈 Retry 问题](https://github.com/chenqirui51200/OpenMinis-Retry/issues) · [构建与改动说明](RETRY.md) · [上游项目](https://github.com/OpenMinis/OpenMinis)
+[![Latest release](https://img.shields.io/github/v/release/chenqirui51200/OpenMinis-Retry?label=Android&color=157A6E)](https://github.com/chenqirui51200/OpenMinis-Retry/releases/latest) ![Platform](https://img.shields.io/badge/Android-8.0%2B%20%C2%B7%20ARM64-2563EB) [![License](https://img.shields.io/badge/License-GPLv3-586069)](LICENSE)
 
-Minis Retry 是基于 [OpenMinis 1.16](https://github.com/OpenMinis/OpenMinis/tree/1.16) 的非官方 Android 分支，由社区独立维护。你可以为不同模型组设置重试次数、等待时间和历史窗口。例如，让临时断流的请求在原模型上重试，次数用完后停止，或切换到另一个模型。
+**让不同的模型组用不同的重试策略和历史窗口。** Minis Retry 基于 [OpenMinis 1.16](https://github.com/OpenMinis/OpenMinis/tree/1.16)，是独立维护的非官方 Android 版本。
+
+[**下载最新版 APK**](https://github.com/chenqirui51200/OpenMinis-Retry/releases/latest) · [版本记录](https://github.com/chenqirui51200/OpenMinis-Retry/releases) · [反馈问题](https://github.com/chenqirui51200/OpenMinis-Retry/issues/new/choose) · [从源码构建](RETRY.md)
+
+## 什么时候用 Retry？
+
+| 遇到的情况 | 你可以这样设置 |
+| --- | --- |
+| 某个网关经常在回答中途断流 | 只给对应的模型组增加断流重试次数，不改其他组。 |
+| 限流后立刻重试，结果又被限流 | 为限流单独设置间隔，或遵循服务端给出的等待时间。 |
+| 希望昂贵的模型请求失败后立即停下 | 将对应规则的重试次数设为 `0`，并选择「停止并提示」。 |
+| 对话越来越长，又想保留早期信息 | 指定结构化保留轮数，把更早的内容作为原文引用，或交给模型动态摘要。 |
 
 ## 安装
 
-- Android 8.0 或更高版本，ARM64（`arm64-v8a`）。在 Releases 中选择 `Minis-Retry-…-build…-arm64-v8a.apk`，安装前可用 `SHA256SUMS` 校验。
-- 包名 `com.openminis.retry`，与原版 Minis 共存，数据彼此独立。跨应用迁移或改签名前请先备份，确认备份可恢复。
-- 本分支只检查本仓库的稳定发布。相同构建号不会再次提示更新。覆盖安装要求签名兼容。
+- 在 [Releases](https://github.com/chenqirui51200/OpenMinis-Retry/releases/latest) 的 **Assets** 中选择 `Minis-Retry-…-arm64-v8a.apk`，不是 `Source code`。首次公开版要求 Android 8.0+ 和 ARM64；部分原生库仅 4 KB 对齐，16 KB 页设备兼容性未确认。
+- 包名 `com.openminis.retry`，可以与原版共存，数据彼此独立。迁移前请备份并确认能恢复。不要为了处理签名冲突而直接卸载。
+- 应用只检查本仓库的稳定版。已安装同为 `1.16-retry.7 (54)` 的旧测试包时，请手动同签覆盖。校验值和签名指纹见[发布说明](https://github.com/chenqirui51200/OpenMinis-Retry/releases/tag/v1.16-retry.7)。
 
-## 主要功能
+## 第一次设置：单独调整断流规则
 
-| 入口 | 用法 |
-| --- | --- |
-| 设置 → 模型请求重试策略 | 设定全局默认值，或为指定模型组单独调整。可选择是否遵循服务端等待时间。 |
-| 错误重试规则 | 按分类查找规则、筛选已修改的项目，分别设置次数与间隔。可以粘贴 `upstream_http2_stream_error` 等错误码定位规则。 |
-| 保留轮数 / 窗口外处理 | 指定保留多少轮结构化历史，较早内容按设置转为引用或动态摘要。一条模型回复按一轮计算。 |
-| 服务商 | 配置模型列表自动刷新及间隔，关闭后仍可手动刷新。 |
+1. 打开 **设置 → 模型请求重试策略**，启用自动重试。选「按模型组」并选中要调整的组，其他组继续跟随全局。
+2. 进入「错误重试规则」。可在 6 类、28 条规则里搜索 `upstream_http2_stream_error`，找到对应的断流规则。
+3. 比如把重试次数设为 `2`，再单独设置间隔。这表示首次请求之外，遇到这类错误最多再试两次。如需严格限制其他错误，请分别检查其规则。
+4. 选择耗尽后「停止并提示」或「切换模型」。下一轮请求生效。用「只看已调整」复查改动。
 
-重试可能产生额外的模型调用费用。选择回退时，会话可能发送给另一服务商。历史窗口调整发往模型的内容，不会解除供应商的上下文限制。
+**历史窗口** 可独立按模型组设置。一条模型回复算一轮。原文引用仍消耗 Token，动态摘要可能遗漏细节；保留轮数不代表能绕过服务商的上下文上限。
 
-## 维护与许可
+**服务商 → 自动刷新模型列表** 可以设置刷新间隔，关闭后仍可手动刷新。
 
-遇到问题请写明版本、设备、模型协议、复现步骤与脱敏报错。请勿提交 API 密钥、Cookie、完整会话或未经检查的诊断文件。只有在原版也能复现的问题才建议提交给[上游](https://github.com/OpenMinis/OpenMinis/issues)。
+> 重试和生成摘要可能增加调用费用。启用跨服务商回退前，请确认会话可以发送给候选服务商。主动停止、拒答和上下文超限不会按普通断流原样重发。
+
+## 反馈与贡献
+
+- 使用问题或功能建议：先查阅 [Issues](https://github.com/chenqirui51200/OpenMinis-Retry/issues)，再补充版本、设备、模型协议、复现步骤和脱敏报错。也可以通过应用内「Retry 功能问题」发邮件。仅在原版也能复现时，才建议向[上游](https://github.com/OpenMinis/OpenMinis/issues)报告。
+- 涉及安全或隐私的问题，请按[安全报告指引](SECURITY.md)私下联系，不要在公开 Issue 中提交密钥、Cookie、完整会话或未检查的诊断文件。
+- 想提交修改？请先看[贡献指南](CONTRIBUTING.md)、[构建与改动说明](RETRY.md)和[本版依赖来源](DISTRIBUTION.md)。
+
+## 许可与致谢
 
 本分支沿用 [GPLv3](LICENSE)。感谢 OpenMinis 作者及贡献者。参见[原版说明](README.upstream.md)、[第三方许可](THIRD_PARTY_LICENSES.md)与[构建文档](BUILDING.md)。上游文档中的发行渠道、反馈地址及 iOS 说明仅对应原版。

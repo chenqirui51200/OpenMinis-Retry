@@ -1,21 +1,15 @@
-<!--
-  Please read before submitting.
+## 问题与改动
 
-  This repository does not accept pull requests. It is a mirror: development
-  happens in a private tree and is published here on each release, so there is
-  nowhere for a PR to land — it would be overwritten by the next sync.
+<!-- 为什么改？用户会看到什么变化？可附 Issue 编号。 -->
 
-  This is not about the quality of your work. If you open one anyway, we will
-  close it with a link to CONTRIBUTING.md.
+## 验证
 
-  What helps instead:
+- 已运行的测试及结果：
+- 尚未验证的部分：
+- 界面截图或示例（如适用）：
 
-    • Bugs and feature requests → open an issue
-      https://github.com/OpenMinis/OpenMinis/issues
+## 自查
 
-    • Use cases and workflows   → OpenMinis/AwesomeMinis  (accepts PRs)
-    • Skills                    → OpenMinis/MinisSkills   (accepts PRs)
-    • Questions and discussion  → the Telegram group, linked in the README
-
-  See CONTRIBUTING.md for the full picture.
--->
+- [ ] 变更范围清晰，没有夹带本地配置、凭据、安装包或未脱敏日志。
+- [ ] 检查了旧设置、备份兼容性和额外调用费用的影响（如适用）。
+- [ ] 补充了必要的测试、文档和许可信息。
